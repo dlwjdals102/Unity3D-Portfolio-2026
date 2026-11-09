@@ -107,3 +107,8 @@ InitTestScene*.unity*
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# AI 작업 도구 설정 (포트폴리오에 불필요)
+CLAUDE.md
+.claude/
+/ProjectSettings/Packages/com.unity.ai.assistant/
