@@ -2,7 +2,7 @@
 FrameTimeRecorder 가 남긴 CSV 를 요약해 마크다운 표로 출력한다.
 
 사용법:
-    python tools/analyze_frametime.py measurements/frametime_A.csv [measurements/frametime_B.csv ...] [--skip 10] [--plot]
+    python tools/analyze_frametime.py measurements/frametime_A.csv [measurements/frametime_B.csv ...] [--skip 10] [--until 120] [--plot]
 
 - 같은 폴더에 같은 시각 문자열의 thermal_*.csv 가 있으면 함께 읽는다.
 - 세션을 둘 이상 넣으면 세션 간 편차(측정 잡음) 표도 출력한다.
@@ -32,8 +32,12 @@ def read_rows(path):
         return [{k: float(v) for k, v in row.items()} for row in csv.DictReader(f)]
 
 
-def summarize_frames(rows, skip_s):
-    rows = [r for r in rows if r["time_s"] >= skip_s]
+def in_window(rows, skip_s, until_s):
+    return [r for r in rows if r["time_s"] >= skip_s and (until_s is None or r["time_s"] < until_s)]
+
+
+def summarize_frames(rows, skip_s, until_s):
+    rows = in_window(rows, skip_s, until_s)
     s = {"frames": len(rows), "duration_s": rows[-1]["time_s"] - rows[0]["time_s"]}
     for col in FRAME_COLUMNS:
         # GPU 시간이 비어(0) 있는 프레임이 있으므로 0 은 통계에서 뺀다.
@@ -72,7 +76,7 @@ def per_second(rows, col, reduce):
     return seconds, [reduce(buckets[s]) for s in seconds]
 
 
-def plot_session(frame_path, frame_rows, thermal_rows, skip_s):
+def plot_session(frame_path, frame_rows, thermal_rows, skip_s, until_s):
     # --plot 을 줄 때만 불러온다. 표만 볼 때는 matplotlib 이 없어도 돈다.
     import matplotlib
     matplotlib.use("Agg")  # 창을 띄우지 않고 파일로만 저장
@@ -80,7 +84,7 @@ def plot_session(frame_path, frame_rows, thermal_rows, skip_s):
     plt.rcParams["font.family"] = "Malgun Gothic"  # 윈도우 기본 한글 글꼴
     plt.rcParams["axes.unicode_minus"] = False
 
-    rows = [r for r in frame_rows if r["time_s"] >= skip_s]
+    rows = in_window(frame_rows, skip_s, until_s)
     fig, (ax_frame, ax_temp) = plt.subplots(2, 1, figsize=(12, 7), sharex=True)
 
     # 10분이면 3만 개가 넘는 점이라 그대로는 읽을 수 없다. 1초 단위 중앙값으로 묶는다.
@@ -172,6 +176,8 @@ def main():
     parser.add_argument("frametime_csv", nargs="+")
     parser.add_argument("--skip", type=float, default=10.0,
                         help="앞에서 제외할 초 (기본 10, MEASUREMENT.md 기준)")
+    parser.add_argument("--until", type=float, default=None,
+                        help="이 초까지만 분석. 같은 데이터를 잘라 길이별 편차를 비교할 때 쓴다")
     parser.add_argument("--plot", action="store_true",
                         help="세션마다 CSV 옆에 같은 이름의 PNG 그래프를 저장")
     args = parser.parse_args()
@@ -179,7 +185,8 @@ def main():
     # 윈도우 기본 인코딩(cp949) 대신 UTF-8 로 출력해 Git Bash 와 .md 파일 저장에서 한글이 깨지지 않게 한다.
     sys.stdout.reconfigure(encoding="utf-8")
 
-    print(f"앞 {args.skip:g}초 제외")
+    window_end = "끝" if args.until is None else f"{args.until:g}초"
+    print(f"분석 구간: {args.skip:g}초 ~ {window_end}")
     print()
     summaries = []
     for path in args.frametime_csv:
@@ -187,10 +194,10 @@ def main():
         tpath = thermal_path_for(path)
         thermal_rows = read_rows(tpath) if os.path.exists(tpath) else []
 
-        f = summarize_frames(frame_rows, args.skip)
+        f = summarize_frames(frame_rows, args.skip, args.until)
         print_session(os.path.basename(path), f, summarize_thermal(thermal_rows))
         if args.plot:
-            print(f"- 그래프: {plot_session(path, frame_rows, thermal_rows, args.skip)}")
+            print(f"- 그래프: {plot_session(path, frame_rows, thermal_rows, args.skip, args.until)}")
             print()
         summaries.append(f)
 

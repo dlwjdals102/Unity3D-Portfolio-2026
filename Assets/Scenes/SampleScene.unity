@@ -461,7 +461,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 90153e8e95b2dbb45ae0466792158650, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FrameTimeRecorder
-  durationSeconds: 600
+  durationSeconds: 300
 --- !u!4 &887770836
 Transform:
   m_ObjectHideFlags: 0
