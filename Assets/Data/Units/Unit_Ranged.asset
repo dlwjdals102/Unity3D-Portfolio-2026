@@ -19,4 +19,6 @@ MonoBehaviour:
   <AttackRange>k__BackingField: 6
   <AttackDuration>k__BackingField: 1.2
   <AttackHitTime>k__BackingField: 0.5
+  <ProjectilePrefab>k__BackingField: {fileID: 3219262716266015727, guid: 9e931c54cbeb29f42b55bc712c35e3da, type: 3}
+  <ProjectileSpeed>k__BackingField: 12
   <Radius>k__BackingField: 0.5

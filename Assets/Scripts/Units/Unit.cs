@@ -16,7 +16,12 @@ public class Unit : MonoBehaviour
     // 이 몰림을 나누는 것이 업데이트 분산(SCOPE 2번)의 대상이다.
     private const float RetargetInterval = 0.5f;
 
+    // 유닛이 죽은 순간 알린다. 생성기가 보충할 때 쓴다.
+    // static 이벤트라 구독한 쪽은 반드시 해제해야 한다 (BattleSpawner.OnDisable).
+    public static event System.Action<Unit> Died;
+
     public Team Team { get; private set; }
+    public UnitDefinition Definition => def;
     public bool IsDead => hp <= 0f;
 
     private UnitDefinition def;
@@ -156,7 +161,10 @@ public class Unit : MonoBehaviour
 
         if (!hitApplied && attackTimer >= def.AttackHitTime)
         {
-            target.TakeDamage(def.AttackDamage);
+            if (def.ProjectilePrefab != null)
+                FireProjectile();
+            else
+                target.TakeDamage(def.AttackDamage);
             hitApplied = true;
         }
 
@@ -165,6 +173,14 @@ public class Unit : MonoBehaviour
             attackTimer -= def.AttackDuration;
             hitApplied = false;
         }
+    }
+
+    // 데미지는 투사체가 닿을 때 들어간다. 발사한 유닛이 그 사이에 죽어도 날아간 투사체는 그대로 간다.
+    private void FireProjectile()
+    {
+        Vector3 origin = transform.position + Vector3.up * Projectile.BodyHeight;
+        Projectile projectile = Instantiate(def.ProjectilePrefab, origin, Quaternion.identity);
+        projectile.Launch(target, def.AttackDamage, def.ProjectileSpeed);
     }
 
     private void ResetAttack()
@@ -178,6 +194,7 @@ public class Unit : MonoBehaviour
         Alive.Remove(this);
         SetState(UnitState.Dead);
         Destroy(gameObject, CorpseSeconds); // 기준 버전이라 풀링하지 않는다
+        Died?.Invoke(this);
     }
 
     // 살아 있는 채로 파괴되는 경우(씬 종료 등)에도 목록에서 빠지게 한다.

@@ -24,6 +24,10 @@ public class UnitDefinition : ScriptableObject
     [field: Tooltip("공격 시작 후 데미지가 들어가는 시점(초). 애니메이션 이벤트를 쓰지 않는다.")]
     [field: SerializeField] public float AttackHitTime { get; private set; } = 0.3f;
 
+    [field: Header("원거리 (투사체를 비우면 타격 시점에 바로 데미지)")]
+    [field: SerializeField] public Projectile ProjectilePrefab { get; private set; }
+    [field: SerializeField] public float ProjectileSpeed { get; private set; } = 12f;
+
     [field: Header("크기")]
     [field: Tooltip("거리 계산에 쓰는 반지름. 메시 크기를 읽지 않는다.")]
     [field: SerializeField] public float Radius { get; private set; } = 0.5f;
