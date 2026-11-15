@@ -12,13 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5304ff85f8fbea043b6e5180ecefefdd, type: 3}
   m_Name: Unit_Ranged
   m_EditorClassIdentifier: Assembly-CSharp::UnitDefinition
-  <VisualPrefab>k__BackingField: {fileID: 5118532773023776387, guid: 4d7d716c201e5a24a8b5e470f53bfdeb, type: 3}
+  <VisualPrefab>k__BackingField: {fileID: 2016122094671690485, guid: c85b961972e674d47bd45625ce6ea500, type: 3}
   <MaxHp>k__BackingField: 60
   <MoveSpeed>k__BackingField: 2.5
   <AttackDamage>k__BackingField: 8
   <AttackRange>k__BackingField: 6
-  <AttackDuration>k__BackingField: 1.2
-  <AttackHitTime>k__BackingField: 0.5
+  <AttackDuration>k__BackingField: 1.33
+  <AttackHitTime>k__BackingField: 0.1
   <ProjectilePrefab>k__BackingField: {fileID: 3219262716266015727, guid: 9e931c54cbeb29f42b55bc712c35e3da, type: 3}
   <ProjectileSpeed>k__BackingField: 12
   <Radius>k__BackingField: 0.5
