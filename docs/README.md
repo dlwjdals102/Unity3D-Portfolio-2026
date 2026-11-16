@@ -19,7 +19,7 @@
 | 번호 | 실험 | 상태 |
 |---|---|---|
 | 01 | [빈 씬 측정](experiments/01_empty_scene.md) | 완료 |
-| 02 | [기준 버전 측정](experiments/02_baseline.md) | 측정 중 |
+| 02 | [기준 버전 측정](experiments/02_baseline.md) | 완료 |
 
 ## 원본 데이터
 

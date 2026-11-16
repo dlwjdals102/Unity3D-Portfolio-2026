@@ -17,8 +17,9 @@ import sys
 
 FRAME_COLUMNS = ("interval_ms", "main_ms", "render_ms", "gpu_ms")
 
-# 그래프 세로축 상한. 세션마다 축이 바뀌면 전후 그래프를 눈으로 비교할 수 없어서 고정한다.
-PLOT_MAX_MS = 50.0
+# 그래프 세로축 상한 기본값. 세션마다 축이 바뀌면 전후 그래프를 눈으로 비교할 수 없어서 고정한다.
+# 부하가 큰 실험은 --ymax 로 올리되, 서로 비교하는 그래프끼리는 같은 값을 쓴다.
+DEFAULT_PLOT_MAX_MS = 50.0
 
 
 def percentile(sorted_values, p):
@@ -76,7 +77,7 @@ def per_second(rows, col, reduce):
     return seconds, [reduce(buckets[s]) for s in seconds]
 
 
-def plot_session(frame_path, frame_rows, thermal_rows, skip_s, until_s):
+def plot_session(frame_path, frame_rows, thermal_rows, skip_s, until_s, max_ms):
     # --plot을 줄 때만 불러온다. 표만 볼 때는 matplotlib이 없어도 돈다.
     import matplotlib
     matplotlib.use("Agg")  # 창을 띄우지 않고 파일로만 저장
@@ -97,10 +98,10 @@ def plot_session(frame_path, frame_rows, thermal_rows, skip_s, until_s):
     seconds, spikes = per_second(rows, "interval_ms", max)
     ax_frame.plot(seconds, spikes, color="gray", alpha=0.4, linewidth=0.8, label="프레임 간격 (1초 최대)")
     ax_frame.axhline(1000 / 60, color="black", linestyle="--", linewidth=0.8, label="60fps (16.7ms)")
-    ax_frame.set_ylim(0, PLOT_MAX_MS)
-    off_scale = sum(1 for v in spikes if v > PLOT_MAX_MS)
+    ax_frame.set_ylim(0, max_ms)
+    off_scale = sum(1 for v in spikes if v > max_ms)
     if off_scale:
-        ax_frame.text(0.01, 0.95, f"{PLOT_MAX_MS:g}ms를 넘는 튐이 있는 초: {off_scale}",
+        ax_frame.text(0.01, 0.95, f"{max_ms:g}ms를 넘는 튐이 있는 초: {off_scale}",
                       transform=ax_frame.transAxes, fontsize=8, va="top")
     ax_frame.set_ylabel("ms")
     ax_frame.legend(loc="upper right", fontsize=8)
@@ -178,6 +179,8 @@ def main():
                         help="앞에서 제외할 초 (기본 10, MEASUREMENT.md 기준)")
     parser.add_argument("--until", type=float, default=None,
                         help="이 초까지만 분석. 같은 데이터를 잘라 길이별 편차를 비교할 때 쓴다")
+    parser.add_argument("--ymax", type=float, default=DEFAULT_PLOT_MAX_MS,
+                        help="그래프 세로축 상한(ms). 비교하는 그래프끼리는 같은 값을 쓴다")
     parser.add_argument("--plot", action="store_true",
                         help="세션마다 CSV 옆에 같은 이름의 PNG 그래프를 저장")
     args = parser.parse_args()
@@ -197,7 +200,7 @@ def main():
         f = summarize_frames(frame_rows, args.skip, args.until)
         print_session(os.path.basename(path), f, summarize_thermal(thermal_rows))
         if args.plot:
-            print(f"- 그래프: {plot_session(path, frame_rows, thermal_rows, args.skip, args.until)}")
+            print(f"- 그래프: {plot_session(path, frame_rows, thermal_rows, args.skip, args.until, args.ymax)}")
             print()
         summaries.append(f)
 
