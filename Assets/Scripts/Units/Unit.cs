@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Unity.Profiling;
 using UnityEngine;
 
 // 유닛 하나의 로직. 기준 버전이라 유닛마다 자기 Update에서 모든 일을 한다.
@@ -15,6 +16,10 @@ public class Unit : MonoBehaviour
     // 모든 유닛이 같은 프레임에 생성되면 타이머도 같이 돌아서, 0.5초마다 한 프레임에 탐색이 몰린다.
     // 이 몰림을 나누는 것이 업데이트 분산(SCOPE 2번)의 대상이다.
     private const float RetargetInterval = 0.5f;
+
+    // 프로파일러에서 Unit.Update 안의 비용을 나눠 보기 위한 이름표. Deep Profile 없이도 이 이름으로 시간이 잡힌다.
+    private static readonly ProfilerMarker FindTargetMarker = new ProfilerMarker("Unit.FindNearestEnemy");
+    private static readonly ProfilerMarker SeparateMarker = new ProfilerMarker("Unit.SeparateFromOthers");
 
     // 유닛이 죽은 순간 알린다. 생성기가 보충할 때 쓴다.
     // static 이벤트라 구독한 쪽은 반드시 해제해야 한다 (BattleSpawner.OnDisable).
@@ -87,6 +92,7 @@ public class Unit : MonoBehaviour
     // 유닛 n마리면 프레임마다 n × n 번 비교한다. 공간 격자(SCOPE 3번)로 바꿀 두 번째 대상이다.
     private void SeparateFromOthers()
     {
+        using var marker = SeparateMarker.Auto();
         Vector3 position = transform.position;
         Vector3 push = Vector3.zero;
 
@@ -120,6 +126,7 @@ public class Unit : MonoBehaviour
 
     private Unit FindNearestEnemy()
     {
+        using var marker = FindTargetMarker.Auto();
         Unit nearest = null;
         float nearestSqr = float.MaxValue;
         Vector3 position = transform.position;

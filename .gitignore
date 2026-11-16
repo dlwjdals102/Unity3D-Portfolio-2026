@@ -115,3 +115,7 @@ CLAUDE.md
 
 # 측정 원본 CSV (저장소에 올리지 않음. 문서에 쓰는 요약과 그래프만 커밋)
 /measurements/
+
+# Unity 6 프로파일러 저장 파일 (원본 데이터라 올리지 않음)
+/ProfilerCaptures/
+/ProfileAnalyzer/

@@ -1,3 +1,4 @@
+using Unity.Profiling;
 using UnityEngine;
 
 // 전투 시작 시 양 진영 유닛을 격자 대형으로 배치하고, 죽은 만큼 후방에 보충해 진영당 유닛 수를 유지한다.
@@ -54,8 +55,12 @@ public class BattleSpawner : MonoBehaviour
         Spawn(dead.Definition, dead.Team, new Vector3(x, 0f, z));
     }
 
+    // 보충 생성 비용(Instantiate, 모델 생성)을 프로파일러에서 따로 보기 위한 이름표.
+    private static readonly ProfilerMarker SpawnMarker = new ProfilerMarker("BattleSpawner.Spawn");
+
     private void Spawn(UnitDefinition definition, Team team, Vector3 position)
     {
+        using var marker = SpawnMarker.Auto();
         // 기준 버전: 유닛 프리팹 없이 빈 오브젝트에 Unit을 붙인다. 모델은 Unit.Init이 데이터에서 만든다.
         var unitObject = new GameObject($"{team}_{spawnedCount++}");
         unitObject.transform.SetPositionAndRotation(position, Quaternion.LookRotation(new Vector3(0f, 0f, -Side(team))));

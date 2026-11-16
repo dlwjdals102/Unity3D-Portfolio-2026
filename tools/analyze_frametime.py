@@ -15,10 +15,11 @@ import os
 import statistics
 import sys
 
-FRAME_COLUMNS = ("interval_ms", "main_ms", "render_ms", "gpu_ms")
+# present_wait_ms는 2026-11-17에 추가한 열이라 그 전 CSV에는 없다. 없는 열은 건너뛴다.
+FRAME_COLUMNS = ("interval_ms", "main_ms", "render_ms", "gpu_ms", "present_wait_ms")
 
 # 그래프 세로축 상한 기본값. 세션마다 축이 바뀌면 전후 그래프를 눈으로 비교할 수 없어서 고정한다.
-# 부하가 큰 실험은 --ymax 로 올리되, 서로 비교하는 그래프끼리는 같은 값을 쓴다.
+# 부하가 큰 실험은 --ymax로 올리되, 서로 비교하는 그래프끼리는 같은 값을 쓴다.
 DEFAULT_PLOT_MAX_MS = 50.0
 
 
@@ -41,8 +42,11 @@ def summarize_frames(rows, skip_s, until_s):
     rows = in_window(rows, skip_s, until_s)
     s = {"frames": len(rows), "duration_s": rows[-1]["time_s"] - rows[0]["time_s"]}
     for col in FRAME_COLUMNS:
-        # GPU 시간이 비어(0) 있는 프레임이 있으므로 0은 통계에서 뺀다.
-        values = sorted(r[col] for r in rows if r[col] > 0)
+        if col not in rows[0]:
+            continue
+        # GPU 시간이 비어(0) 있는 프레임이 있으므로 gpu_ms는 0을 통계에서 뺀다.
+        # 기다림 시간의 0은 '기다리지 않았다'는 실제 값이라 그대로 둔다.
+        values = sorted(r[col] for r in rows if col != "gpu_ms" or r[col] > 0)
         s[col] = {"median": statistics.median(values), "p99": percentile(values, 99)}
         s[col + "_missing"] = len(rows) - len(values)
     s["avg_fps"] = 1000 / statistics.fmean(r["interval_ms"] for r in rows)
@@ -140,7 +144,8 @@ def print_session(name, f, t):
     print("| 항목 | 중앙값 (ms) | 99번째 백분위 (ms) | 빈 값 |")
     print("|---|---|---|---|")
     for col in FRAME_COLUMNS:
-        print(f"| {col} | {f[col]['median']:.2f} | {f[col]['p99']:.2f} | {f[col + '_missing']} |")
+        if col in f:
+            print(f"| {col} | {f[col]['median']:.2f} | {f[col]['p99']:.2f} | {f[col + '_missing']} |")
     print()
     if t:
         print(f"- 배터리 온도: {t['battery_start']:.1f} → {t['battery_end']:.1f} °C")
@@ -161,6 +166,8 @@ def print_spread(summaries):
         ("render 중앙값 (ms)", lambda f: f["render_ms"]["median"]),
         ("gpu 중앙값 (ms)", lambda f: f["gpu_ms"]["median"]),
     ]
+    if all("present_wait_ms" in f for f in summaries):
+        metrics.append(("present_wait 중앙값 (ms)", lambda f: f["present_wait_ms"]["median"]))
     print(f"### 세션 간 편차 ({len(summaries)}회)")
     print()
     print("| 항목 | 평균 | 최소 | 최대 | 편차 (최대-최소) |")

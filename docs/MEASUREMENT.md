@@ -86,12 +86,15 @@ MSYS_NO_PATHCONV=1 "$ADB" shell "rm $DIR/*.csv"
 2. 앱이 실행되면 Profiler 창의 연결 대상 드롭다운에서 기기(`Samsung_SM G996N@ADB:...`)를 직접 고른다.
    `Play Mode`로 둔 채 Autoconnect에 기대면 몇 초 뒤 연결이 끊긴다 (2026-11-10 확인).
 3. 프로파일러 창은 최근 프레임만 보관하므로 짧은 진단에만 쓴다. 긴 구간의 수치는 기록 측정으로 잰다.
+4. 녹화를 멈추고 창 오른쪽 위의 저장 아이콘을 누른다. Unity 6는 파일 저장 창 없이 프로젝트의 `ProfilerCaptures/`에 저장하고 왼쪽 Captures List에 보여 준다.
+   파일이 수백 MB라 저장소에 올리지 않는다 (`.gitignore`). 실험 문서에는 파일 이름을 적는다.
 
 ## 기록 파일
 
 `measurements/NN_<실험 이름>/`에 둔다. 이 폴더는 저장소에 올리지 않는다 (`.gitignore`).
 
-- `frametime_<시각>.csv`: `time_s, interval_ms, main_ms, render_ms, gpu_ms` (프레임마다)
+- `frametime_<시각>.csv`: `time_s, interval_ms, main_ms, render_ms, gpu_ms, present_wait_ms` (프레임마다)
+  - `present_wait_ms`는 메인 스레드가 화면 표시(Present)를 기다린 시간이다. 2026-11-17에 추가해서 02 실험까지의 CSV에는 없다.
 - `thermal_<시각>.csv`: `time_s, battery_c, thermal_status, headroom` (5초마다)
 
 분석:
@@ -99,6 +102,50 @@ MSYS_NO_PATHCONV=1 "$ADB" shell "rm $DIR/*.csv"
 ```bash
 python tools/analyze_frametime.py measurements/<폴더>/frametime_*.csv --plot
 ```
+
+## 지표 설명
+
+### 한 프레임을 만드는 세 단계
+
+메인 스레드가 게임 로직을 계산하고, 렌더 스레드가 그것을 GPU 명령으로 바꾸고, GPU가 실제로 그린다.
+세 단계는 서로 다른 프레임을 동시에 처리한다 (메인 스레드가 프레임 4를 계산하는 동안 GPU는 프레임 3을 그린다).
+그래서 프레임 간격은 세 시간의 합이 아니라 가장 느린 단계(병목)의 시간에 가깝다.
+
+### 프레임 지표 (`frametime_*.csv`)
+
+| 지표 | 뜻 |
+|---|---|
+| `interval_ms` | 이전 프레임 시작부터 이번 프레임 시작까지. 사용자가 느끼는 프레임 간격이고 fps의 근거다 |
+| `main_ms` | 메인 스레드가 프레임 시작부터 일을 마칠 때까지 걸린 시간. 스크립트, 이동, 탐색, Animator 갱신 준비, 그릴 대상 정리가 들어간다. 기다린 시간이 섞일 수 있다 |
+| `render_ms` | 렌더 스레드가 GPU 명령(드로우콜)을 만들어 넘기는 데 걸린 시간 |
+| `gpu_ms` | GPU가 그리는 데 걸린 시간. 삼각형, 그림자, 스키닝이 들어간다 |
+| `present_wait_ms` | 메인 스레드가 화면 표시(Present)를 기다린 시간. 앞선 프레임을 GPU나 렌더 스레드가 다 처리할 때까지 멈춰 있던 시간이다 |
+
+### 통계
+
+| 지표 | 뜻 |
+|---|---|
+| 평균 fps | 1000 ÷ 평균 `interval_ms` |
+| 중앙값 | 값을 줄 세웠을 때 가운데 값. 가끔 튀는 프레임에 휘둘리지 않는 '보통 프레임' |
+| 99번째 백분위 | 가장 느린 1% 프레임이 시작되는 경계 |
+| 하위 1% fps | 99번째 백분위 간격을 fps로 바꾼 값. 끊김을 얼마나 느끼는지를 나타낸다 |
+| 회차 간 편차 | 같은 조건 회차들의 최댓값 - 최솟값. 측정 잡음의 크기 |
+
+### 온도 지표 (`thermal_*.csv`)
+
+| 지표 | 뜻 | 주의 |
+|---|---|---|
+| `battery_c` | 배터리 온도(°C) | 칩과 떨어져 있어 칩 온도를 늦게 따라온다 |
+| `thermal_status` | 안드로이드가 판단한 열 단계. 0 정상, 1 LIGHT, 2 MODERATE, 3 SEVERE, 4 CRITICAL, 5 EMERGENCY, 6 SHUTDOWN | 단계가 오르면 OS가 클럭을 낮춘다 |
+| `headroom` | 심각 단계까지 남은 여유의 예측값. 1.0이 SEVERE 단계다 | 연속값이라 추세를 보기 좋다. 1.0에 닿으면 곧 클럭이 떨어진다 |
+
+### 지표를 읽을 때
+
+- 병목은 `main_ms`, `render_ms`, `gpu_ms` 중 가장 큰 쪽이다. 병목이 아닌 쪽을 빠르게 해도 프레임 간격은 거의 줄지 않는다.
+- `main_ms`가 크면 `present_wait_ms`를 함께 본다. 기다림이 작으면 메인 스레드가 실제로 바쁜 것이고, 기다림이 크면 병목은 GPU나 렌더 스레드다.
+- 60fps 상한 때문에 작업이 16.7ms 안에 끝나는 동안 평균 fps와 `interval_ms` 중앙값은 16.7ms에 붙어 움직이지 않는다. 이 구간의 전후 비교는 `main_ms`, `render_ms`, `gpu_ms`로 한다. 이때 생기는 기다림은 비용이 아니라 여유다.
+- 모바일 GPU는 할 일이 적으면 클럭을 낮춰 천천히 처리한다. `gpu_ms`가 크다고 GPU가 바쁘다고 볼 수 없다.
+- 열 여유가 1.0 근처에 닿은 뒤 모든 시간이 함께 늘어나면, 코드가 아니라 발열로 클럭이 떨어진 것이다.
 
 ## 현재 기준값
 
@@ -118,11 +165,6 @@ python tools/analyze_frametime.py measurements/<폴더>/frametime_*.csv --plot
 
 출처: [01 빈 씬 측정](experiments/01_empty_scene.md) 1·3회차, [02 기준 버전 측정](experiments/02_baseline.md) 1·3회차.
 02의 2회차는 냉각 조건을 어겨 잡음 기준 계산에서 뺐다.
-
-### 지표를 읽을 때
-
-- 60fps 상한 때문에 작업이 16.7ms 안에 끝나는 동안 평균 fps와 `interval_ms` 중앙값은 16.7ms에 붙어 움직이지 않는다. 이 구간의 전후 비교는 `main_ms`, `render_ms`, `gpu_ms`로 한다.
-- 모바일 GPU는 할 일이 적으면 클럭을 낮춰 천천히 처리한다. `gpu_ms`가 크다고 GPU가 바쁘다고 볼 수 없다.
 
 ## 미정
 

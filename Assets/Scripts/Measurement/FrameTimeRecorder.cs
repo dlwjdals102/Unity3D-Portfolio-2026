@@ -42,6 +42,7 @@ public class FrameTimeRecorder : MonoBehaviour
         public float mainThreadMs;
         public float renderThreadMs;
         public float gpuMs;
+        public float presentWaitMs;  // 메인 스레드가 화면 표시(Present)를 기다린 시간. `main_ms`에 일한 시간과 기다린 시간이 섞였는지 가르기 위해 남긴다
     }
 
     private readonly FrameTiming[] timings = new FrameTiming[TimingBufferSize];
@@ -106,6 +107,7 @@ public class FrameTimeRecorder : MonoBehaviour
                     mainThreadMs = (float)timings[i].cpuMainThreadFrameTime,
                     renderThreadMs = (float)timings[i].cpuRenderThreadFrameTime,
                     gpuMs = (float)timings[i].gpuFrameTime,
+                    presentWaitMs = (float)timings[i].cpuMainThreadPresentWaitTime,
                 };
             }
 
@@ -145,8 +147,8 @@ public class FrameTimeRecorder : MonoBehaviour
         finished = true;
 
         // 여기서부터는 측정이 끝난 뒤라 할당과 파일 쓰기를 해도 된다.
-        var csv = new StringBuilder(64 + count * 40);
-        csv.AppendLine("time_s,interval_ms,main_ms,render_ms,gpu_ms");
+        var csv = new StringBuilder(64 + count * 48);
+        csv.AppendLine("time_s,interval_ms,main_ms,render_ms,gpu_ms,present_wait_ms");
         CultureInfo inv = CultureInfo.InvariantCulture;
         for (int i = 0; i < count; i++)
         {
@@ -155,7 +157,8 @@ public class FrameTimeRecorder : MonoBehaviour
                .Append(s.intervalMs.ToString("F3", inv)).Append(',')
                .Append(s.mainThreadMs.ToString("F3", inv)).Append(',')
                .Append(s.renderThreadMs.ToString("F3", inv)).Append(',')
-               .Append(s.gpuMs.ToString("F3", inv)).Append('\n');
+               .Append(s.gpuMs.ToString("F3", inv)).Append(',')
+               .Append(s.presentWaitMs.ToString("F3", inv)).Append('\n');
         }
 
         var thermalCsv = new StringBuilder(64 + thermalCount * 32);
