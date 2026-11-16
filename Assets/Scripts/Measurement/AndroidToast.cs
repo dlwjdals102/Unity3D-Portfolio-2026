@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // 안드로이드 토스트(화면 아래에 잠깐 뜨는 시스템 알림)를 띄운다.
-// Unity 가 그리는 화면이 아니라 시스템이 그리므로 Canvas 나 드로우콜이 추가되지 않는다.
+// Unity가 그리는 화면이 아니라 시스템이 그리므로 Canvas나 드로우콜이 추가되지 않는다.
 // 에디터에서는 콘솔 로그로 대신한다.
 public static class AndroidToast
 {

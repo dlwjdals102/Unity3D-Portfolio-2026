@@ -1,0 +1,27 @@
+# 문서 목차
+
+| 문서 | 담는 것 | 담지 않는 것 |
+|---|---|---|
+| [SCOPE.md](SCOPE.md) | 목적, 범위, 뺀 것, 판단 기준, 결정 기록 | 측정 수치 |
+| [DESIGN.md](DESIGN.md) | 설계 원칙, 알려진 동작 | 측정 절차 |
+| [MEASUREMENT.md](MEASUREMENT.md) | 측정 원칙, 조건, 절차, 현재 적용하는 기준값 | 실험별 결과 |
+| [experiments/](experiments/) | 실험 하나당 문서 하나 (가설, 조건, 결과, 해석, 결정) | 측정 조건의 정의 |
+| [WRITING.md](WRITING.md) | 문서 작성 규칙, 문서 틀 | |
+
+## 읽는 순서
+
+1. SCOPE.md로 무엇을 증명하려는지 본다.
+2. MEASUREMENT.md로 수치를 어떤 조건에서 쟀는지 본다.
+3. experiments/를 번호 순서로 읽는다.
+
+## 실험 목록
+
+| 번호 | 실험 | 상태 |
+|---|---|---|
+| 01 | [빈 씬 측정](experiments/01_empty_scene.md) | 완료 |
+| 02 | [기준 버전 측정](experiments/02_baseline.md) | 측정 중 |
+
+## 원본 데이터
+
+측정 원본 CSV는 `measurements/NN_<이름>/`에 두고 저장소에 올리지 않는다.
+문서에는 `tools/analyze_frametime.py`로 만든 요약 표와 그래프만 싣는다.

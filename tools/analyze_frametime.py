@@ -1,12 +1,12 @@
 """
-FrameTimeRecorder 가 남긴 CSV 를 요약해 마크다운 표로 출력한다.
+FrameTimeRecorder가 남긴 CSV를 요약해 마크다운 표로 출력한다.
 
 사용법:
     python tools/analyze_frametime.py measurements/frametime_A.csv [measurements/frametime_B.csv ...] [--skip 10] [--until 120] [--plot]
 
-- 같은 폴더에 같은 시각 문자열의 thermal_*.csv 가 있으면 함께 읽는다.
+- 같은 폴더에 같은 시각 문자열의 thermal_*.csv가 있으면 함께 읽는다.
 - 세션을 둘 이상 넣으면 세션 간 편차(측정 잡음) 표도 출력한다.
-- 표 계산은 표준 라이브러리만 쓴다. --plot 을 줄 때만 matplotlib 이 필요하다.
+- 표 계산은 표준 라이브러리만 쓴다. --plot을 줄 때만 matplotlib이 필요하다.
 """
 import argparse
 import csv
@@ -40,12 +40,12 @@ def summarize_frames(rows, skip_s, until_s):
     rows = in_window(rows, skip_s, until_s)
     s = {"frames": len(rows), "duration_s": rows[-1]["time_s"] - rows[0]["time_s"]}
     for col in FRAME_COLUMNS:
-        # GPU 시간이 비어(0) 있는 프레임이 있으므로 0 은 통계에서 뺀다.
+        # GPU 시간이 비어(0) 있는 프레임이 있으므로 0은 통계에서 뺀다.
         values = sorted(r[col] for r in rows if r[col] > 0)
         s[col] = {"median": statistics.median(values), "p99": percentile(values, 99)}
         s[col + "_missing"] = len(rows) - len(values)
     s["avg_fps"] = 1000 / statistics.fmean(r["interval_ms"] for r in rows)
-    # 하위 1% fps: 가장 느린 1% 프레임의 경계(99번째 백분위 간격)를 fps 로 바꾼 값.
+    # 하위 1% fps: 가장 느린 1% 프레임의 경계(99번째 백분위 간격)를 fps로 바꾼 값.
     s["low1_fps"] = 1000 / s["interval_ms"]["p99"]
     return s
 
@@ -77,7 +77,7 @@ def per_second(rows, col, reduce):
 
 
 def plot_session(frame_path, frame_rows, thermal_rows, skip_s, until_s):
-    # --plot 을 줄 때만 불러온다. 표만 볼 때는 matplotlib 이 없어도 돈다.
+    # --plot을 줄 때만 불러온다. 표만 볼 때는 matplotlib이 없어도 돈다.
     import matplotlib
     matplotlib.use("Agg")  # 창을 띄우지 않고 파일로만 저장
     import matplotlib.pyplot as plt
@@ -100,7 +100,7 @@ def plot_session(frame_path, frame_rows, thermal_rows, skip_s, until_s):
     ax_frame.set_ylim(0, PLOT_MAX_MS)
     off_scale = sum(1 for v in spikes if v > PLOT_MAX_MS)
     if off_scale:
-        ax_frame.text(0.01, 0.95, f"{PLOT_MAX_MS:g}ms 를 넘는 튐이 있는 초: {off_scale}",
+        ax_frame.text(0.01, 0.95, f"{PLOT_MAX_MS:g}ms를 넘는 튐이 있는 초: {off_scale}",
                       transform=ax_frame.transAxes, fontsize=8, va="top")
     ax_frame.set_ylabel("ms")
     ax_frame.legend(loc="upper right", fontsize=8)
@@ -182,7 +182,7 @@ def main():
                         help="세션마다 CSV 옆에 같은 이름의 PNG 그래프를 저장")
     args = parser.parse_args()
 
-    # 윈도우 기본 인코딩(cp949) 대신 UTF-8 로 출력해 Git Bash 와 .md 파일 저장에서 한글이 깨지지 않게 한다.
+    # 윈도우 기본 인코딩(cp949) 대신 UTF-8로 출력해 Git Bash와 .md 파일 저장에서 한글이 깨지지 않게 한다.
     sys.stdout.reconfigure(encoding="utf-8")
 
     window_end = "끝" if args.until is None else f"{args.until:g}초"

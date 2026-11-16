@@ -7,7 +7,7 @@ using UnityEngine.InputSystem;
 
 // 측정용 기록기.
 // 프레임마다 실제 프레임 간격과 CPU/GPU 시간을, 몇 초마다 기기 온도 상태를 미리 잡아 둔 배열에 쌓고,
-// 지정 시간이 지나면 CSV 로 저장한 뒤 앱을 종료한다.
+// 지정 시간이 지나면 CSV로 저장한 뒤 앱을 종료한다.
 // 뒤로가기 버튼을 누르거나 앱이 백그라운드로 가면 그때까지의 기록을 저장한다.
 // 측정 도중에는 메모리 할당과 파일 쓰기를 하지 않고, 화면에도 아무것도 그리지 않는다.
 public class FrameTimeRecorder : MonoBehaviour
@@ -17,7 +17,7 @@ public class FrameTimeRecorder : MonoBehaviour
     // 120Hz 화면에서도 배열이 넘치지 않도록 잡은 여유분.
     private const int MaxFramesPerSecond = 120;
 
-    // FrameTimingManager 에서 한 번에 받아오는 최대 프레임 수.
+    // FrameTimingManager에서 한 번에 받아오는 최대 프레임 수.
     // 보통은 프레임마다 새 기록이 1개씩 나오지만, 밀렸을 때 놓치지 않도록 여유를 둔다.
     private const int TimingBufferSize = 4;
 
@@ -85,7 +85,7 @@ public class FrameTimeRecorder : MonoBehaviour
         FrameTimingManager.CaptureFrameTimings();
         uint received = FrameTimingManager.GetLatestTimings(TimingBufferSize, timings);
 
-        // timings[0] 이 가장 최근 프레임이다.
+        // timings[0]이 가장 최근 프레임이다.
         // 오래된 것부터 처리하고, 이미 기록한 프레임은 시작 시각으로 걸러낸다.
         for (int i = (int)received - 1; i >= 0; i--)
         {
@@ -125,7 +125,7 @@ public class FrameTimeRecorder : MonoBehaviour
             nextThermalAt += ThermalIntervalSeconds;
         }
 
-        // 안드로이드 뒤로가기 버튼은 Input System 에서 Escape 키로 들어온다.
+        // 안드로이드 뒤로가기 버튼은 Input System에서 Escape 키로 들어온다.
         bool backPressed = Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame;
 
         if (now >= stopAt || count == samples.Length || backPressed)

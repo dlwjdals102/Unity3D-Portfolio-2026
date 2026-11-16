@@ -1,10 +1,10 @@
 using UnityEngine;
 
 // 원거리 공격의 투사체. 발사 순간의 타깃을 따라가 닿으면 데미지를 준다 (유도형이라 빗나가지 않는다).
-// 기준 버전이라 발사할 때마다 Instantiate, 끝나면 Destroy 한다. 풀링하지 않는다.
+// 기준 버전이라 발사할 때마다 Instantiate, 끝나면 Destroy한다. 풀링하지 않는다.
 public class Projectile : MonoBehaviour
 {
-    // 타깃의 몸통 높이를 노린다. 유닛 키가 약 2 라는 전제다. 모델마다 키가 달라지면 데이터로 옮긴다.
+    // 타깃의 몸통 높이를 노린다. 유닛 키가 약 2라는 전제다. 모델마다 키가 달라지면 데이터로 옮긴다.
     public const float BodyHeight = 1f;
 
     private Unit target;

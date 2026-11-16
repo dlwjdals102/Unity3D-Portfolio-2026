@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// 유닛 하나의 로직. 기준 버전이라 유닛마다 자기 Update 에서 모든 일을 한다.
+// 유닛 하나의 로직. 기준 버전이라 유닛마다 자기 Update에서 모든 일을 한다.
 // 모델은 모른다. 보이는 것은 view.SetTeam / SetState 로만 알린다 (DESIGN.md).
 public class Unit : MonoBehaviour
 {
     // 살아 있는 모든 유닛. 타깃 탐색이 이 목록을 처음부터 끝까지 훑는다.
-    // 유닛 n마리가 동시에 타깃을 찾으면 n x n 번 비교한다. 나중에 공간 격자로 바꿀 대상이다.
+    // 유닛 n마리가 동시에 타깃을 찾으면 n × n 번 비교한다. 나중에 공간 격자로 바꿀 대상이다.
     public static readonly List<Unit> Alive = new List<Unit>();
 
     private const float CorpseSeconds = 3f;
@@ -31,7 +31,7 @@ public class Unit : MonoBehaviour
     private UnitState state = UnitState.Idle;
     private float attackTimer;
     private bool hitApplied;
-    private float retargetTimer; // 0 에서 시작하므로 첫 Update 에서 바로 탐색한다
+    private float retargetTimer; // 0에서 시작하므로 첫 Update에서 바로 탐색한다
 
     // 생성 직후 한 번 부른다. 첫 Update 전에 불려야 한다.
     public void Init(UnitDefinition definition, Team team)
@@ -84,7 +84,7 @@ public class Unit : MonoBehaviour
     }
 
     // 겹친 유닛에게서 밀려난다. 기준 버전이라 매 프레임 살아 있는 모든 유닛과 거리를 잰다.
-    // 유닛 n마리면 프레임마다 n x n 번 비교한다. 공간 격자(SCOPE 3번)로 바꿀 두 번째 대상이다.
+    // 유닛 n마리면 프레임마다 n × n 번 비교한다. 공간 격자(SCOPE 3번)로 바꿀 두 번째 대상이다.
     private void SeparateFromOthers()
     {
         Vector3 position = transform.position;
@@ -103,7 +103,7 @@ public class Unit : MonoBehaviour
             if (sqr >= minDistance * minDistance || sqr < 0.000001f) continue;
 
             float distance = Mathf.Sqrt(sqr);
-            // 겹친 길이의 절반만 민다. 나머지 절반은 상대가 자기 Update 에서 밀려난다.
+            // 겹친 길이의 절반만 민다. 나머지 절반은 상대가 자기 Update에서 밀려난다.
             push += away / distance * ((minDistance - distance) * 0.5f);
         }
 

@@ -2,7 +2,7 @@ using UnityEngine;
 
 // 안드로이드 기기의 온도 상태를 읽는다.
 // JNI 호출마다 작은 GC 할당이 생기므로 프레임마다 부르지 말고 몇 초에 한 번만 부른다.
-// 에디터와 다른 플랫폼에서는 값이 없음을 뜻하는 NaN / -1 을 돌려준다.
+// 에디터와 다른 플랫폼에서는 값이 없음을 뜻하는 NaN / -1을 돌려준다.
 public static class AndroidThermal
 {
 #if UNITY_ANDROID && !UNITY_EDITOR
@@ -33,7 +33,7 @@ public static class AndroidThermal
         return powerManager.Call<int>("getCurrentThermalStatus");
     }
 
-    // 1.0 이 SEVERE 단계에 해당하는 여유 지표 (API 30+). 기기가 지원하지 않으면 NaN.
+    // 1.0이 SEVERE 단계에 해당하는 여유 지표 (API 30+). 기기가 지원하지 않으면 NaN.
     public static float ThermalHeadroom()
     {
         return powerManager.Call<float>("getThermalHeadroom", 0);

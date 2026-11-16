@@ -18,7 +18,7 @@ public class BattleSpawner : MonoBehaviour
     [Tooltip("격자 위치에 더하는 흔들림의 최대값 (±)")]
     [SerializeField] private float jitter = 0.3f;
 
-    // UnityEngine.Random 은 전역 상태라 다른 코드가 쓰면 뽑히는 순서가 바뀐다. 생성기 전용 난수를 따로 둔다.
+    // UnityEngine.Random은 전역 상태라 다른 코드가 쓰면 뽑히는 순서가 바뀐다. 생성기 전용 난수를 따로 둔다.
     private System.Random random;
     private int spawnedCount;
 
@@ -56,7 +56,7 @@ public class BattleSpawner : MonoBehaviour
 
     private void Spawn(UnitDefinition definition, Team team, Vector3 position)
     {
-        // 기준 버전: 유닛 프리팹 없이 빈 오브젝트에 Unit 을 붙인다. 모델은 Unit.Init 이 데이터에서 만든다.
+        // 기준 버전: 유닛 프리팹 없이 빈 오브젝트에 Unit을 붙인다. 모델은 Unit.Init이 데이터에서 만든다.
         var unitObject = new GameObject($"{team}_{spawnedCount++}");
         unitObject.transform.SetPositionAndRotation(position, Quaternion.LookRotation(new Vector3(0f, 0f, -Side(team))));
         unitObject.AddComponent<Unit>().Init(definition, team);

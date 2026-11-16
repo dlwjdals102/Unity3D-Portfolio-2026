@@ -18,7 +18,7 @@ public class PlaceholderView : UnitView
     public override void SetTeam(Team team)
     {
         // sharedMaterial: 모든 유닛이 같은 머티리얼 에셋을 함께 쓴다.
-        // .material 을 쓰면 유닛마다 사본이 만들어져 배칭에서 서로 묶이지 못하고, 사본은 직접 지우지 않으면 메모리에 남는다.
+        // .material을 쓰면 유닛마다 사본이 만들어져 배칭에서 서로 묶이지 못하고, 사본은 직접 지우지 않으면 메모리에 남는다.
         body.sharedMaterial = team == Team.Ally ? allyMaterial : enemyMaterial;
     }
 
@@ -32,7 +32,7 @@ public class PlaceholderView : UnitView
             case UnitState.Dead:
                 SetPose(DeadPosition, DeadRotation, Vector3.one);
                 break;
-            default: // Idle, Move 는 캡슐로는 구분하지 않는다. 움직이는지는 위치 변화로 보인다.
+            default: // Idle, Move는 캡슐로는 구분하지 않는다. 움직이는지는 위치 변화로 보인다.
                 SetPose(StandPosition, Quaternion.identity, Vector3.one);
                 break;
         }

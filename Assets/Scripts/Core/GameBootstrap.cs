@@ -8,7 +8,7 @@ public static class GameBootstrap
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void Initialize()
     {
-        // 모바일은 targetFrameRate 가 기본값(-1)이면 30fps 로 제한된다.
+        // 모바일은 targetFrameRate가 기본값(-1)이면 30fps로 제한된다.
         Application.targetFrameRate = TargetFrameRate;
 
         // Unity 기본값은 시스템 화면 꺼짐 시간을 따른다. 자동 전투는 화면을 만지지 않고 지켜보는
