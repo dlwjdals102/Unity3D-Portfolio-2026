@@ -119,3 +119,8 @@ CLAUDE.md
 # Unity 6 프로파일러 저장 파일 (원본 데이터라 올리지 않음)
 /ProfilerCaptures/
 /ProfileAnalyzer/
+
+# 커밋하지 않기로 한 에디터 생성 파일 (빌드 프로필은 개인 설정, Resources 폴더는 비어 있음)
+/Assets/Settings/Build Profiles/
+/Assets/Settings/Build Profiles.meta
+/Assets/Resources.meta

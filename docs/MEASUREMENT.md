@@ -88,6 +88,11 @@ MSYS_NO_PATHCONV=1 "$ADB" shell "rm $DIR/*.csv"
 3. 프로파일러 창은 최근 프레임만 보관하므로 짧은 진단에만 쓴다. 긴 구간의 수치는 기록 측정으로 잰다.
 4. 녹화를 멈추고 창 오른쪽 위의 저장 아이콘을 누른다. Unity 6는 파일 저장 창 없이 프로젝트의 `ProfilerCaptures/`에 저장하고 왼쪽 Captures List에 보여 준다.
    파일이 수백 MB라 저장소에 올리지 않는다 (`.gitignore`). 실험 문서에는 파일 이름을 적는다.
+5. 프레임 하나를 골라 캡처하지 않는다. 고르는 사람의 판단이 들어가기 때문이다. 대신 Profile Analyzer(Window → Analysis → Profile Analyzer)로 기록 전체의 항목별 중앙값을 낸다.
+   Single 탭 → Pull Data → 필요하면 앞쪽 프레임을 뺀 범위 선택 → Export → Marker table로 `measurements/NN_<이름>/main_thread.csv`를 저장한다.
+   Filters의 Thread → Select에서 Render Thread로 바꾸고 Analyze를 다시 누른 뒤 `render_thread.csv`도 저장한다.
+   Timeline 캡처가 필요하면 Frame Summary의 중앙값 프레임으로 이동해서 찍는다.
+6. Development Build 수치는 릴리스보다 크다. 절대값이 아니라 항목 사이의 비율로 판단한다.
 
 ## 기록 파일
 

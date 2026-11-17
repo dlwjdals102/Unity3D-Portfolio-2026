@@ -6,8 +6,7 @@ using UnityEngine;
 // 모델은 모른다. 보이는 것은 view.SetTeam / SetState 로만 알린다 (DESIGN.md).
 public class Unit : MonoBehaviour
 {
-    // 살아 있는 모든 유닛. 타깃 탐색이 이 목록을 처음부터 끝까지 훑는다.
-    // 유닛 n마리가 동시에 타깃을 찾으면 n × n 번 비교한다. 나중에 공간 격자로 바꿀 대상이다.
+    // 살아 있는 모든 유닛. UnitGrid가 프레임마다 이 목록으로 격자를 채운다.
     public static readonly List<Unit> Alive = new List<Unit>();
 
     private const float CorpseSeconds = 3f;
@@ -16,6 +15,10 @@ public class Unit : MonoBehaviour
     // 모든 유닛이 같은 프레임에 생성되면 타이머도 같이 돌아서, 0.5초마다 한 프레임에 탐색이 몰린다.
     // 이 몰림을 나누는 것이 업데이트 분산(SCOPE 2번)의 대상이다.
     private const float RetargetInterval = 0.5f;
+
+    // 타깃 탐색을 시작하는 범위. 맞붙은 뒤에는 가장 가까운 적이 대개 이 안에 있어 한 번에 끝난다.
+    // 근접은 1~2m, 원거리는 사거리 6m 근처에서 싸우므로 원거리는 한 번 넓혀 8m에서 찾는다.
+    private const float SearchStartRange = 4f;
 
     // 프로파일러에서 Unit.Update 안의 비용을 나눠 보기 위한 이름표. Deep Profile 없이도 이 이름으로 시간이 잡힌다.
     private static readonly ProfilerMarker FindTargetMarker = new ProfilerMarker("Unit.FindNearestEnemy");
@@ -88,17 +91,25 @@ public class Unit : MonoBehaviour
         SeparateFromOthers();
     }
 
-    // 겹친 유닛에게서 밀려난다. 기준 버전이라 매 프레임 살아 있는 모든 유닛과 거리를 잰다.
-    // 유닛 n마리면 프레임마다 n × n 번 비교한다. 공간 격자(SCOPE 3번)로 바꿀 두 번째 대상이다.
+    // 근처 유닛을 담아 오는 임시 목록. 유닛 Update는 메인 스레드에서 하나씩 돌므로 모든 유닛이 하나를 같이 써도 된다.
+    // 유닛마다 목록을 두면 메모리만 늘고, 매번 새로 만들면 GC가 생긴다.
+    private static readonly List<Unit> Nearby = new List<Unit>();
+
+    // 겹친 유닛에게서 밀려난다. 공간 격자에서 겹칠 수 있는 범위의 칸만 보고 거리를 잰다 (experiments/04).
+    // 기준 버전은 살아 있는 모든 유닛과 거리를 재서 프레임마다 n × n 번 비교했다.
     private void SeparateFromOthers()
     {
         using var marker = SeparateMarker.Auto();
         Vector3 position = transform.position;
         Vector3 push = Vector3.zero;
 
-        foreach (Unit other in Alive)
+        // 겹칠 수 있는 가장 먼 거리(내 반지름 + 가장 큰 반지름)에, 격자가 채워진 뒤 움직였을 거리를 더한다.
+        UnitGrid.Grid.Query(position, def.Radius + UnitGrid.MaxRadius + UnitGrid.MoveMargin, Nearby);
+
+        foreach (Unit other in Nearby)
         {
-            if (other == this) continue;
+            // 격자는 프레임 처음에 채워서, 이번 프레임에 먼저 죽은 유닛이 남아 있을 수 있다. 전체 훑기와 같게 뺀다.
+            if (other == this || other.IsDead) continue;
 
             Vector3 away = position - other.transform.position;
             away.y = 0f;
@@ -124,26 +135,39 @@ public class Unit : MonoBehaviour
         if (IsDead) Die();
     }
 
+    // 가장 가까운 적을 찾는다. 가까운 범위의 칸부터 보고, 확실한 답이 없으면 범위를 두 배로 넓힌다.
+    // 기준 버전은 살아 있는 모든 유닛을 훑었다. 결과는 같고 보는 유닛 수만 줄인다 (experiments/04).
     private Unit FindNearestEnemy()
     {
         using var marker = FindTargetMarker.Auto();
-        Unit nearest = null;
-        float nearestSqr = float.MaxValue;
         Vector3 position = transform.position;
+        float range = SearchStartRange;
 
-        foreach (Unit other in Alive)
+        while (true)
         {
-            if (other.Team == Team) continue;
+            bool coveredAll = UnitGrid.Grid.Query(position, range + UnitGrid.MoveMargin, Nearby);
 
-            // 거리 비교만 하면 되므로 제곱근을 구하지 않는다.
-            float sqr = (other.transform.position - position).sqrMagnitude;
-            if (sqr < nearestSqr)
+            Unit nearest = null;
+            float nearestSqr = float.MaxValue;
+            foreach (Unit other in Nearby)
             {
-                nearestSqr = sqr;
-                nearest = other;
+                if (other.Team == Team || other.IsDead) continue;
+
+                // 거리 비교만 하면 되므로 제곱근을 구하지 않는다.
+                float sqr = (other.transform.position - position).sqrMagnitude;
+                if (sqr < nearestSqr)
+                {
+                    nearestSqr = sqr;
+                    nearest = other;
+                }
             }
+
+            // range 안에서 찾았다면 range 밖의 적은 이보다 가까울 수 없다.
+            // range 밖에서만 찾았다면 아직 보지 않은 칸에 더 가까운 적이 있을 수 있어 넓힌다.
+            if (nearest != null && nearestSqr <= range * range) return nearest;
+            if (coveredAll) return nearest; // 격자 전체를 봤다. 적이 없으면 null
+            range *= 2f;
         }
-        return nearest;
     }
 
     private void MoveToward(Vector3 toTarget)
