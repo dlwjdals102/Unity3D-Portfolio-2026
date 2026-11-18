@@ -7,9 +7,10 @@ using UnityEngine;
 // 전제: 모든 부위가 같은 뼈 배열(같은 순서)과 같은 머티리얼 하나를 쓴다. 그래서 합친 메시는 서브메시 하나다.
 public static class SkinnedMeshMerger
 {
+    // into: 결과를 채울 메시. 기존 에셋을 넘기면 그 에셋의 내용을 바꾼다.
     // target: 합친 메시를 쓸 렌더러. 부위들과 같은 부모 아래에 있어야 하고, 그 위치가 합친 메시의 기준 공간이 된다.
     // skinnedParts: 뼈에 묶인 부위들. rigidParts: 뼈 아래에 붙어 따라다니는 일반 메시(무기, 방패).
-    public static Mesh Merge(SkinnedMeshRenderer target, Transform[] bones,
+    public static void Merge(Mesh into, SkinnedMeshRenderer target, Transform[] bones,
                              IList<SkinnedMeshRenderer> skinnedParts, IList<MeshRenderer> rigidParts)
     {
         // 합친 메시의 바인드포즈. 첫 부위의 바인드포즈를 합친 메시의 공간으로 옮겨 쓴다.
@@ -57,7 +58,11 @@ public static class SkinnedMeshMerger
             }
         }
 
-        var merged = new Mesh { name = target.name };
+        // 기존 에셋을 통째로 복사해 덮지 않고 메시 API로 다시 채운다.
+        // 에디터는 CopySerialized로 바뀐 메시의 GPU 사본을 새로 올리지 않아, 화면에 예전 모습이 남았다 (2026-11-18 활 회전 수정 때 확인).
+        Mesh merged = into;
+        merged.Clear();
+        merged.name = target.name;
         merged.SetVertices(positions);
         merged.SetNormals(normals);
         merged.SetTangents(tangents);
@@ -68,7 +73,6 @@ public static class SkinnedMeshMerger
             merged.SetBoneWeights(perVertex, allWeights);
         merged.bindposes = bindposes;
         merged.RecalculateBounds();
-        return merged;
     }
 
     // 정점을 합친 메시의 공간으로 옮겨 이어 붙인다. 삼각형 번호는 앞에 쌓인 정점 수만큼 민다.

@@ -49,8 +49,10 @@ public static class MergedVisualBuilder
             merged.receiveShadows = first.receiveShadows;
             merged.quality = first.quality;
 
-            Mesh mesh = SkinnedMeshMerger.Merge(merged, first.bones, skinnedParts, rigidParts);
-            merged.sharedMesh = SaveMesh(mesh, $"{MeshFolder}/{mergedObject.name}.asset");
+            Mesh mesh = LoadOrCreateMesh($"{MeshFolder}/{mergedObject.name}.asset");
+            SkinnedMeshMerger.Merge(mesh, merged, first.bones, skinnedParts, rigidParts);
+            EditorUtility.SetDirty(mesh); // 표시하지 않으면 SaveAssets가 바뀐 내용을 파일에 쓰지 않을 수 있다
+            merged.sharedMesh = mesh;
             merged.localBounds = CombinedBounds(first.rootBone, skinnedParts, rigidParts);
 
             foreach (SkinnedMeshRenderer part in skinnedParts) Object.DestroyImmediate(part.gameObject);
@@ -72,17 +74,15 @@ public static class MergedVisualBuilder
         }
     }
 
-    // 이미 있으면 내용만 덮어써서 에셋 GUID를 유지한다. 새로 만들면 이 메시를 가리키던 프리팹의 참조가 끊긴다.
-    private static Mesh SaveMesh(Mesh mesh, string path)
+    // 이미 있으면 그 에셋을 돌려줘 내용만 다시 채운다. 에셋 GUID가 유지되어, 이 메시를 가리키던 프리팹의 참조가 끊기지 않는다.
+    private static Mesh LoadOrCreateMesh(string path)
     {
         var existing = AssetDatabase.LoadAssetAtPath<Mesh>(path);
-        if (existing == null)
-        {
-            AssetDatabase.CreateAsset(mesh, path);
-            return mesh;
-        }
-        EditorUtility.CopySerialized(mesh, existing);
-        return existing;
+        if (existing != null) return existing;
+
+        var mesh = new Mesh();
+        AssetDatabase.CreateAsset(mesh, path);
+        return mesh;
     }
 
     // 화면 밖 판정(컬링)에 쓰는 상자. 원래 부위들의 상자를 모두 덮게 하고, 무기는 지금 자세의 위치로 더한다.
