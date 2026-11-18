@@ -124,3 +124,6 @@ CLAUDE.md
 /Assets/Settings/Build Profiles/
 /Assets/Settings/Build Profiles.meta
 /Assets/Resources.meta
+
+# 개인 공부 노트 (면접 대비). 로컬에만 둔다
+/notes/
