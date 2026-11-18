@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5304ff85f8fbea043b6e5180ecefefdd, type: 3}
   m_Name: Unit_Melee
   m_EditorClassIdentifier: Assembly-CSharp::UnitDefinition
-  <VisualPrefab>k__BackingField: {fileID: 5716281763260615006, guid: f179aa0a87b75f543bd58791f71527cb, type: 3}
+  <VisualPrefab>k__BackingField: {fileID: 1970268019152073059, guid: 946bfea2f33a9f24ba3d10a4674a5301, type: 3}
   <MaxHp>k__BackingField: 100
   <MoveSpeed>k__BackingField: 3
   <AttackDamage>k__BackingField: 10
