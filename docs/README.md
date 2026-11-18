@@ -22,7 +22,7 @@
 | 02 | [기준 버전 측정](experiments/02_baseline.md) | 완료 |
 | 03 | [기준 버전 프로파일러 진단](experiments/03_profiler.md) | 완료 |
 | 04 | [공간 격자](experiments/04_spatial_grid.md) | 완료 |
-| 05 | [캐릭터 부위 합치기](experiments/05_merge_parts.md) | 진행 중 |
+| 05 | [캐릭터 부위 합치기](experiments/05_merge_parts.md) | 완료 |
 
 ## 원본 데이터
 
