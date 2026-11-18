@@ -156,19 +156,21 @@ python tools/analyze_frametime.py measurements/<폴더>/frametime_*.csv --plot
 
 ### 측정 잡음 기준 (잠정)
 
-이 값보다 작은 차이는 잡음으로 본다. 두 기준 모두 조건을 지킨 회차 편차의 약 2배를 올림한 값이다.
+이 값보다 작은 차이는 잡음으로 본다. 조건을 지킨 회차 편차의 약 2배를 올림한 값이다.
 전후를 비교할 때는 두 측정 중 부하가 큰 쪽에 해당하는 열을 쓴다.
 
-| 지표 | 빈 씬 (2026-11-16) | 기준 버전 부하 (2026-11-17) |
+| 지표 | 빈 씬 (2026-11-16) | 부하 상태 (2026-11-18 갱신) |
 |---|---|---|
 | `main_ms` 중앙값 | 0.1ms | 3ms |
-| `render_ms` 중앙값 | 0.05ms | 0.3ms |
-| `gpu_ms` 중앙값 | 0.2ms | 0.5ms |
-| `interval_ms` 중앙값 | | 1ms |
-| `interval_ms` 99번째 백분위 | 0.5ms | 5ms |
-| 하위 1% fps | 1fps | 0.2fps |
+| `render_ms` 중앙값 | 0.05ms | 2ms |
+| `gpu_ms` 중앙값 | 0.2ms | 3ms |
+| `interval_ms` 중앙값 | | 4ms |
+| `interval_ms` 99번째 백분위 | 0.5ms | 45ms |
+| 하위 1% fps | 1fps | 3fps |
 
-출처: [01 빈 씬 측정](experiments/01_empty_scene.md) 1·3회차, [02 기준 버전 측정](experiments/02_baseline.md) 1·3회차.
+출처: [01 빈 씬 측정](experiments/01_empty_scene.md) 1·3회차.
+부하 상태는 [02 기준 버전 측정](experiments/02_baseline.md) 1·3회차와 [04 공간 격자](experiments/04_spatial_grid.md) 세 회차 중 편차가 큰 쪽을 썼다. `main_ms`는 02, 나머지는 04에서 왔다.
+02에서 처음 정한 값(`render_ms` 0.3ms, `gpu_ms` 0.5ms, `interval_ms` 중앙값 1ms, 99% 5ms, 하위 1% 0.2fps)은 조건을 지킨 회차가 둘뿐이라 잡음을 작게 봤다. 99번째 백분위와 하위 1% fps는 GPU가 느린 구간이 회차마다 다른 때에 생겨 크게 흔들린다.
 02의 2회차는 냉각 조건을 어겨 잡음 기준 계산에서 뺐다.
 
 ## 미정

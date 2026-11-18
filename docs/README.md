@@ -21,7 +21,7 @@
 | 01 | [빈 씬 측정](experiments/01_empty_scene.md) | 완료 |
 | 02 | [기준 버전 측정](experiments/02_baseline.md) | 완료 |
 | 03 | [기준 버전 프로파일러 진단](experiments/03_profiler.md) | 완료 |
-| 04 | [공간 격자](experiments/04_spatial_grid.md) | 진행 중 |
+| 04 | [공간 격자](experiments/04_spatial_grid.md) | 완료 |
 
 ## 원본 데이터
 
