@@ -150,6 +150,9 @@ python tools/analyze_frametime.py measurements/<폴더>/frametime_*.csv --plot
 - `main_ms`가 크면 `present_wait_ms`를 함께 본다. 기다림이 작으면 메인 스레드가 실제로 바쁜 것이고, 기다림이 크면 병목은 GPU나 렌더 스레드다.
 - 60fps 상한 때문에 작업이 16.7ms 안에 끝나는 동안 평균 fps와 `interval_ms` 중앙값은 16.7ms에 붙어 움직이지 않는다. 이 구간의 전후 비교는 `main_ms`, `render_ms`, `gpu_ms`로 한다. 이때 생기는 기다림은 비용이 아니라 여유다.
 - 모바일 GPU는 할 일이 적으면 클럭을 낮춰 천천히 처리한다. `gpu_ms`가 크다고 GPU가 바쁘다고 볼 수 없다.
+- `gpu_ms`는 한 프레임의 GPU 작업이 시작해서 끝날 때까지의 시간이다. 앞뒤 프레임의 작업이 겹쳐 처리되므로 GPU가 바쁜 시간과 같지 않고, 프레임 간격보다 길 수 있다. GPU 일이 늘고 준 방향을 비교하는 데 쓴다 (근거: [06 GPU 비용 나누기](experiments/06_gpu_breakdown.md)).
+- 프레임 페이싱 때문에 프레임 간격은 화면 주기(16.7ms)의 배수(약 17, 33, 50ms)로 나뉜다. 그래서 `interval_ms` 중앙값은 계단처럼 움직인다. 목표(60fps)에 얼마나 가까운지는 평균 fps와 '약 17ms로 나온 프레임의 비율'로 본다. 분포는 `interval_ms`를 2ms 단위로 묶어 센다.
+- GPU 클럭과 사용률은 루팅 없이 adb로 읽을 수 있다 (`bash tools/log_gpu_clock.sh <출력 CSV>`, 0.5초 간격). 케이블이 필요해 진단용 회차에만 쓴다.
 - 열 여유가 1.0 근처에 닿은 뒤 모든 시간이 함께 늘어나면, 코드가 아니라 발열로 클럭이 떨어진 것이다.
 
 ## 현재 기준값

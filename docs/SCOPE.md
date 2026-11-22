@@ -12,7 +12,7 @@
 
 - Unity 6000.3.9f1, URP 17.3
 - 측정 기기: Galaxy S21+ 국내판 (Exynos 2100, Mali-G78 MP14, Vulkan)
-- 측정 도구: Unity Profiler(원격), Memory Profiler, Frame Debugger, Arm Performance Studio(GPU), 자체 기록기(`FrameTimeRecorder`)
+- 측정 도구: Unity Profiler(원격), Memory Profiler, Frame Debugger, 자체 기록기(`FrameTimeRecorder`), adb GPU 클럭 기록(`tools/log_gpu_clock.sh`). Arm Performance Studio는 설정별 비교로 답할 수 없을 때만 쓴다 (2026-11-19)
 - 빌드 종류와 측정 조건은 [MEASUREMENT.md](MEASUREMENT.md)를 따른다.
 
 ## 게임
@@ -34,7 +34,7 @@
 | 2 | 업데이트 분산 | 중앙 매니저로 모으고 AI 판단을 여러 프레임에 나눈다. 03 진단에서 재탐색이 이미 흩어져 있어 우선순위를 낮췄다 |
 | 3 | 공간 격자 | 타깃 탐색, 유닛끼리 밀어내기, 스킬 범위 판정 |
 | 3-1 | 캐릭터 부위 합치기 | 캐릭터마다 7~9개인 SkinnedMeshRenderer를 하나로 합친다. 렌더러 약 4,000개 → 500개 (2026-11-17 추가, 근거: experiments/03) |
-| 4 | Animator 최적화 | 컬링, 애니메이션 LOD(갱신 빈도). 작게 끝내고 VAT와 비교하는 중간 단계로 쓴다 |
+| 4 | Animator 최적화 | 컬링, 애니메이션 LOD(갱신 빈도). 06 결과로 하지 않기로 했다 (2026-11-22, 아래 결정 기록) |
 | 5 | VAT + GPU 인스턴싱 | 정점 위치를 텍스처에 굽고 `Graphics.RenderMeshInstanced`로 그린다. 진행 여부는 아래 'VAT 진행 기준'으로 정한다 |
 | 6 | 부속물 인스턴싱 | 블롭 그림자, HP바, 투사체 |
 | 7 | 스킬 이펙트 | 이펙트 오버드로우를 전후로 잰다 |
@@ -50,8 +50,9 @@
 2026-11-16 확정. 숫자를 보기 전에 정했다.
 
 판단 시점은 4번 Animator 최적화(컬링, 애니메이션 LOD)까지 적용한 뒤다.
-2026-11-19 덧붙임: 05에서 프레임 간격이 `gpu_ms`보다 짧게 나와, 아래 1번의 '`gpu_ms`와 16.7ms 비교'가 맞는 비교인지 GPU 분석 뒤 다시 본다 ([experiments/05](experiments/05_merge_parts.md)).
 유닛 500마리를 MEASUREMENT.md 조건으로 300초 × 3회 잰다.
+
+2026-11-22 고침: 판단은 [06 GPU 비용 나누기](experiments/06_gpu_breakdown.md)에서 했다. 기준 1, 3의 '`gpu_ms` 중앙값과 16.7ms 비교'는 '60fps 간격 프레임의 비율과 평균 fps'로 읽는다. `gpu_ms`는 GPU가 바쁜 시간이 아니고, 프레임 간격은 프레임 페이싱 때문에 화면 주기의 배수로 나뉘기 때문이다. 기준 2의 'Animator만 끄기'는 스키닝과 Animator를 함께 뺀 정지 메시 측정으로 대신했다. Animator만 끄면 GPU 스키닝이 남아 VAT가 없애는 비용을 다 빼지 못한다.
 
 아래 셋을 모두 만족하면 VAT로 간다.
 
@@ -93,7 +94,7 @@
 
 1. 기준 버전 구현 (완료)
 2. 기준 측정, 병목 순위, 고칠 대상 결정 (완료: experiments/02, 03)
-3. 최적화. 순서: 공간 격자(3, 완료: experiments/04) → 부위 합치기(3-1, 완료: experiments/05) → GPU 분석 → Animator 최적화(4)와 VAT 판단(5) → 부속물 인스턴싱(6). 업데이트 분산(2)은 필요할 때
+3. 최적화. 순서: 공간 격자(3, 완료: experiments/04) → 부위 합치기(3-1, 완료: experiments/05) → GPU 분석(완료: experiments/06) → VAT(5) → 부속물 인스턴싱과 블롭 그림자(6). Animator 최적화(4)는 하지 않는다. 업데이트 분산(2)은 필요할 때
 4. 스킬과 이펙트(7), 모바일 UI(8)
 5. Addressables(9), 발열 대응(10), 데이터 테이블(11), 스테이지(12)
 6. 문서화
@@ -123,3 +124,4 @@
 | 2026-11-18 | 공간 격자 유지, 다음은 부위 합치기 | 밀어내기 -91%, 릴리스 `main_ms` -46%였지만 fps는 그대로. 프레임을 정하는 것이 처음부터 GPU 쪽이었다 | experiments/04 |
 | 2026-11-18 | 부하 상태 잡음 기준 갱신 | 조건을 지킨 세 회차의 편차가 02에서 정한 기준을 넘었다 | MEASUREMENT.md |
 | 2026-11-19 | 부위 합친 모델 유지, 다음은 GPU 분석, Animator와 VAT 판단은 그 뒤 | 평균 fps 약 11 → 23. 프레임을 정하는 것은 여전히 GPU 쪽이고, `gpu_ms`가 GPU 비용을 그대로 나타내는지 확인이 필요하다 | experiments/05 |
+| 2026-11-22 | VAT로 간다, Animator 최적화는 하지 않는다, VAT 기준을 프레임 간격 분포로 고친다 | GPU 시간의 43%가 스키닝과 Animator, 19%가 그림자 패스, 픽셀은 약 3%. 기준 1, 2는 만족하고 3은 경계(60fps 간격 프레임 53%). 남은 그림자 비용은 블롭 그림자로 다룬다 | experiments/06 |
