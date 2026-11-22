@@ -59,8 +59,8 @@ Galaxy S21+ 국내판 (SM-G996N, Exynos 2100, Mali-G78 MP14), Vulkan
 
 1. 개발자 옵션과 USB 디버깅을 켜고 케이블을 연결한다.
 2. 릴리스 빌드로 Build And Run 해서 설치한다. Build Profiles에서 Development Build와 Autoconnect Profiler가 꺼져 있는지 확인한다.
-3. 케이블을 뺀다.
-4. 앱을 실행하고 "측정 시작" 토스트를 확인한다.
+3. Build And Run 직후 자동으로 켜진 앱은 측정에 쓰지 않는다. 뒤로가기로 끄고 케이블을 뺀다. 그대로 두면 케이블이 꽂힌 채 덜 식은 상태로 기록된다 (2026-11-19, [06](experiments/06_gpu_breakdown.md) 변형 A 첫 회차).
+4. 앱을 다시 실행하고 "측정 시작" 토스트를 확인한다.
 5. `FrameTimeRecorder`의 `durationSeconds` 만큼 지나면 "저장 완료" 토스트가 뜨고 앱이 종료된다. 중간에 끝내려면 뒤로가기를 누른다.
 6. 케이블을 연결하고 CSV만 실험 폴더로 가져온다. `DEST`는 실험마다 바꾼다.
 

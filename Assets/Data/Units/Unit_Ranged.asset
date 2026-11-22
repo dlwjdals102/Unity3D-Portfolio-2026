@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5304ff85f8fbea043b6e5180ecefefdd, type: 3}
   m_Name: Unit_Ranged
   m_EditorClassIdentifier: Assembly-CSharp::UnitDefinition
-  <VisualPrefab>k__BackingField: {fileID: 817391080122753907, guid: 51c86182db1faa345a63f3e2f79bd1ac, type: 3}
+  <VisualPrefab>k__BackingField: {fileID: 6357560039480084692, guid: aee672f35f63b1e44b6257eee95f46ef, type: 3}
   <MaxHp>k__BackingField: 60
   <MoveSpeed>k__BackingField: 2.5
   <AttackDamage>k__BackingField: 8
