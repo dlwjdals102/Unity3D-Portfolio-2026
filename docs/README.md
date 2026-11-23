@@ -27,7 +27,7 @@
 | 07 | [뼈 애니메이션 텍스처](experiments/07_bone_texture.md) | 완료 |
 | 08 | [공격 유지 거리 (히스테리시스)](experiments/08_attack_hysteresis.md) | 완료 (실기기 측정 생략) |
 | 09 | [블롭 그림자](experiments/09_blob_shadow.md) | 완료 |
-| 10 | [지속 성능 (20분)](experiments/10_sustained.md) | 진행 중 |
+| 10 | [지속 성능 (20분)](experiments/10_sustained.md) | 완료 |
 
 ## 원본 데이터
 
