@@ -20,6 +20,11 @@ public class Unit : MonoBehaviour
     // 근접은 1~2m, 원거리는 사거리 6m 근처에서 싸우므로 원거리는 한 번 넓혀 8m에서 찾는다.
     private const float SearchStartRange = 4f;
 
+    // 공격 중인 유닛은 사거리보다 이만큼 더 멀어져야 이동으로 돌아간다 (히스테리시스).
+    // 사거리 경계에서 공격하던 유닛이 밀어내기로 몇 cm 밀려나면, 한 프레임 이동했다가 다시 공격하기를 되풀이했다.
+    // 그때마다 공격 타이머가 처음으로 돌아가 데미지가 들어가지 않았다. 밀려난 거리는 99%가 0.47m 안이었다 (experiments/08).
+    private const float AttackLeaveMargin = 0.5f;
+
     // 프로파일러에서 Unit.Update 안의 비용을 나눠 보기 위한 이름표. Deep Profile 없이도 이 이름으로 시간이 잡힌다.
     private static readonly ProfilerMarker FindTargetMarker = new ProfilerMarker("Unit.FindNearestEnemy");
     private static readonly ProfilerMarker SeparateMarker = new ProfilerMarker("Unit.SeparateFromOthers");
@@ -81,6 +86,7 @@ public class Unit : MonoBehaviour
             Vector3 toTarget = target.transform.position - transform.position;
             toTarget.y = 0f;
             float reach = def.AttackRange + def.Radius + target.def.Radius;
+            if (state == UnitState.Attack) reach += AttackLeaveMargin;
 
             if (toTarget.sqrMagnitude > reach * reach)
                 MoveToward(toTarget);
