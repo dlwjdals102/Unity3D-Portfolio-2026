@@ -24,7 +24,7 @@
 | 04 | [공간 격자](experiments/04_spatial_grid.md) | 완료 |
 | 05 | [캐릭터 부위 합치기](experiments/05_merge_parts.md) | 완료 |
 | 06 | [GPU 비용 나누기](experiments/06_gpu_breakdown.md) | 완료 |
-| 07 | [뼈 애니메이션 텍스처](experiments/07_bone_texture.md) | 진행 중 |
+| 07 | [뼈 애니메이션 텍스처](experiments/07_bone_texture.md) | 완료 |
 
 ## 원본 데이터
 
