@@ -6,6 +6,7 @@ using UnityEngine.Rendering;
 // 합친 모델 프리팹에서 뼈 애니메이션 텍스처를 쓰는 모델 프리팹을 만든다 (experiments/07).
 // 원본(`<이름>_Merged`)은 그대로 두고 `Visual_<이름>_Bone` 프리팹과 진영 머티리얼 두 개를 새로 만든다.
 // 발밑에는 원 그림자 쿼드를 붙인다 (experiments/09).
+// 메시는 합친 메시의 복사본(`<이름>_Bone`)에 단계별 간략화(Mesh LOD)를 넣어 쓴다 (experiments/11).
 // 메뉴를 다시 누르면 같은 경로의 에셋을 다시 채운다. 머티리얼 GUID가 유지되어 프리팹의 참조가 끊기지 않는다.
 // 굽기(Tools/Units/Bake Bone Animations)를 먼저 해야 한다.
 public static class BoneVisualBuilder
@@ -13,6 +14,11 @@ public static class BoneVisualBuilder
     private const string PrefabFolder = "Assets/Prefabs/Units";
     private const string MaterialFolder = "Assets/Materials/Units";
     private const string BakedFolder = "Assets/Animation/Baked";
+    private const string MeshFolder = "Assets/Meshes/Units";
+
+    // 만들 LOD의 마지막 단계 (experiments/11). 합친 메시는 부위 11개라 LOD4부터 얇은 부위(투구 테두리 등)가 지워져
+    // 머리에 구멍이 났다. LOD3(삼각형 약 19%)까지만 만들어, 아주 작게 보여도 그보다 거친 단계는 고르지 않게 한다.
+    private const int MaxLodLevel = 3;
     private static readonly string[] Characters = { "Knight", "Barbarian", "Ranger" };
 
     // 발밑 원 그림자 (experiments/09). 실시간 그림자 대신 쓴다.
@@ -55,7 +61,7 @@ public static class BoneVisualBuilder
             // SkinnedMeshRenderer를 같은 오브젝트의 MeshRenderer로 바꾼다.
             // 구운 행렬이 이 오브젝트 기준 좌표라 자리를 옮기면 안 된다 (BoneAnimationBaker).
             GameObject body = skinned.gameObject;
-            Mesh mesh = skinned.sharedMesh;
+            Mesh mesh = CreateOrUpdateLodMesh($"{MeshFolder}/{character}_Bone.asset", skinned.sharedMesh);
             var shadowCasting = skinned.shadowCastingMode;
             bool receiveShadows = skinned.receiveShadows;
             Transform skeleton = TopBone(skinned.rootBone, animator.transform);
@@ -82,7 +88,7 @@ public static class BoneVisualBuilder
             view.ApplyModifiedPropertiesWithoutUndo();
 
             PrefabUtility.SaveAsPrefabAsset(root, $"{PrefabFolder}/Visual_{character}_Bone.prefab");
-            Debug.Log($"[BoneVisualBuilder] Visual_{character}_Bone: 정점 {mesh.vertexCount}개, 뼈대와 Animator 제거");
+            Debug.Log($"[BoneVisualBuilder] Visual_{character}_Bone: 정점 {mesh.vertexCount}개, LOD {mesh.lodCount}단계, 뼈대와 Animator 제거");
         }
         finally
         {
@@ -107,6 +113,37 @@ public static class BoneVisualBuilder
         renderer.receiveShadows = false;
         renderer.lightProbeUsage = LightProbeUsage.Off;
         renderer.reflectionProbeUsage = ReflectionProbeUsage.Off;
+    }
+
+    // 합친 메시를 복사해 단계별 간략화(Unity 6 Mesh LOD)를 넣는다.
+    // 정점과 뼈 가중치는 그대로 두고, '어느 삼각형을 그릴지' 목록만 단계마다 더한다. 그래서 BoneAnimLit 셰이더를 그대로 쓴다.
+    // 렌더러가 화면 크기를 보고 단계를 고른다. 원본(`<이름>_Merged`)은 05의 Animator 버전도 쓰므로 바꾸지 않는다.
+    private static Mesh CreateOrUpdateLodMesh(string path, Mesh source)
+    {
+        var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+        if (mesh == null)
+        {
+            mesh = new Mesh();
+            AssetDatabase.CreateAsset(mesh, path);
+        }
+
+        // 기존 에셋은 메시 API로 다시 채운다. 통째로 덮어쓰면 에디터가 GPU 사본을 갱신하지 않는다 (SkinnedMeshMerger 참고).
+        mesh.Clear();
+        mesh.name = System.IO.Path.GetFileNameWithoutExtension(path);
+        mesh.SetVertices(source.vertices);
+        mesh.SetNormals(source.normals);
+        mesh.SetTangents(source.tangents);
+        mesh.SetUVs(0, source.uv);
+        mesh.SetTriangles(source.triangles, 0);
+        using (var bonesPerVertex = source.GetBonesPerVertex())
+        using (var weights = source.GetAllBoneWeights())
+            mesh.SetBoneWeights(bonesPerVertex, weights);
+        mesh.bindposes = source.bindposes;
+        mesh.RecalculateBounds();
+
+        MeshLodUtility.GenerateMeshLods(mesh, (MeshLodUtility.LodGenerationFlags)0, MaxLodLevel);
+        EditorUtility.SetDirty(mesh);
+        return mesh;
     }
 
     // 뼈대 계층의 맨 위 오브젝트(Animator 오브젝트의 바로 아래 자식)를 찾는다. KayKit 모델에서는 Rig_Medium이다.
