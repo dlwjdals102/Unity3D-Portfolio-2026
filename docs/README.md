@@ -25,7 +25,7 @@
 | 05 | [캐릭터 부위 합치기](experiments/05_merge_parts.md) | 완료 |
 | 06 | [GPU 비용 나누기](experiments/06_gpu_breakdown.md) | 완료 |
 | 07 | [뼈 애니메이션 텍스처](experiments/07_bone_texture.md) | 완료 |
-| 08 | [공격 유지 거리 (히스테리시스)](experiments/08_attack_hysteresis.md) | 진행 중 |
+| 08 | [공격 유지 거리 (히스테리시스)](experiments/08_attack_hysteresis.md) | 완료 (실기기 측정 생략) |
 
 ## 원본 데이터
 
