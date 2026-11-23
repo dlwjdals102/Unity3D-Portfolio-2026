@@ -38,6 +38,10 @@ Material:
     - _ClipStartRow: 0
     - _ClipStartTime: 0
     - _Metallic: 0
+    - _PrevClipFrameCount: 1
+    - _PrevClipLoop: 1
+    - _PrevClipStartRow: 0
+    - _PrevClipStartTime: 0
     - _Smoothness: 0.5
     m_Colors:
     - _BaseColor: {r: 0.7, g: 0.82, b: 1, a: 1}
