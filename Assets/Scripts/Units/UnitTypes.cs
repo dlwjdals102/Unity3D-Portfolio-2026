@@ -5,6 +5,7 @@ public enum UnitState
     Move,
     Attack,
     Dead,
+    Skill,   // experiments/12. 뒤에 붙여 기존 번호(컨트롤러 조건, 구운 클립 순서)를 바꾸지 않는다
 }
 
 public enum Team

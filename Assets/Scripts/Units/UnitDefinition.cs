@@ -28,6 +28,9 @@ public class UnitDefinition : ScriptableObject
     [field: SerializeField] public Projectile ProjectilePrefab { get; private set; }
     [field: SerializeField] public float ProjectileSpeed { get; private set; } = 12f;
 
+    [field: Header("스킬 (비우면 스킬 없음)")]
+    [field: SerializeField] public SkillDefinition Skill { get; private set; }
+
     [field: Header("크기")]
     [field: Tooltip("거리 계산에 쓰는 반지름. 메시 크기를 읽지 않는다.")]
     [field: SerializeField] public float Radius { get; private set; } = 0.5f;

@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 62cedd0583b46594baededf7c70bc1d5, type: 3}
+  m_Name: Skill_ArrowRain
+  m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
+  <AreaCenter>k__BackingField: 1
+  <AreaAffects>k__BackingField: 0
+  <Radius>k__BackingField: 2.5
+  <Amount>k__BackingField: 20
+  <Cooldown>k__BackingField: 10
+  <Duration>k__BackingField: 1.37
+  <HitTime>k__BackingField: 0.8
+  <EffectPrefab>k__BackingField: {fileID: 1959226662214382736, guid: 415e99aa9689ec2469ded5f47aa3783c, type: 3}

@@ -25,9 +25,14 @@ public class Unit : MonoBehaviour
     // 그때마다 공격 타이머가 처음으로 돌아가 데미지가 들어가지 않았다. 밀려난 거리는 99%가 0.47m 안이었다 (experiments/08).
     private const float AttackLeaveMargin = 0.5f;
 
+    // 스킬을 쓸 수 있는데 조건(범위 안의 적, 다친 아군)이 맞지 않으면 이만큼 뒤에 다시 본다.
+    // 매 프레임 보면 쿨다운이 끝난 유닛마다 격자 검색을 프레임마다 하게 된다 (타깃 재탐색 간격과 같다).
+    private const float SkillRetryInterval = 0.5f;
+
     // 프로파일러에서 Unit.Update 안의 비용을 나눠 보기 위한 이름표. Deep Profile 없이도 이 이름으로 시간이 잡힌다.
     private static readonly ProfilerMarker FindTargetMarker = new ProfilerMarker("Unit.FindNearestEnemy");
     private static readonly ProfilerMarker SeparateMarker = new ProfilerMarker("Unit.SeparateFromOthers");
+    private static readonly ProfilerMarker SkillMarker = new ProfilerMarker("Unit.Skill");
 
     // 유닛이 죽은 순간 알린다. 생성기가 보충할 때 쓴다.
     // static 이벤트라 구독한 쪽은 반드시 해제해야 한다 (BattleSpawner.OnDisable).
@@ -46,12 +51,22 @@ public class Unit : MonoBehaviour
     private bool hitApplied;
     private float retargetTimer; // 0에서 시작하므로 첫 Update에서 바로 탐색한다
 
+    // 스킬 (experiments/12)
+    private float skillCooldown;   // 0 이하가 되면 쓸 수 있다
+    private float skillTimer = -1f; // 스킬 시작 후 지난 시간. 쓰는 중이 아니면 음수
+    private bool skillApplied;
+    private Vector3 skillCenter;   // 시작할 때 정한 범위의 중심. 화살비는 그 순간 타깃이 있던 자리에 떨어진다
+
     // 생성 직후 한 번 부른다. 첫 Update 전에 불려야 한다.
     public void Init(UnitDefinition definition, Team team)
     {
         def = definition;
         Team = team;
         hp = def.MaxHp;
+
+        // 첫 쿨다운을 유닛마다 다르게 해서, 같은 프레임에 생성된 500마리가 같은 순간에 스킬을 쓰지 않게 한다.
+        // 생성기의 난수(시드 고정)와 섞이지 않도록 Unity 전역 난수를 쓴다.
+        if (def.Skill != null) skillCooldown = Random.Range(0f, def.Skill.Cooldown);
 
         view = Instantiate(def.VisualPrefab, transform);
         view.SetTeam(team);
@@ -75,6 +90,18 @@ public class Unit : MonoBehaviour
                 ResetAttack(); // 타깃이 바뀔 때만. 같은 타깃이면 하던 공격을 이어 간다
             }
             retargetTimer = RetargetInterval;
+        }
+
+        // 스킬을 쓰는 동안에는 이동과 기본 공격을 하지 않는다.
+        if (def.Skill != null)
+        {
+            skillCooldown -= Time.deltaTime;
+            if (skillTimer >= 0f || (skillCooldown <= 0f && TryStartSkill()))
+            {
+                UpdateSkill();
+                SeparateFromOthers();
+                return;
+            }
         }
 
         if (target == null)
@@ -139,6 +166,101 @@ public class Unit : MonoBehaviour
 
         hp -= amount;
         if (IsDead) Die();
+    }
+
+    // 최대 체력을 넘지 않게 회복한다. 죽은 유닛은 살리지 않는다.
+    public void Heal(float amount)
+    {
+        if (IsDead) return;
+
+        hp = Mathf.Min(hp + amount, def.MaxHp);
+    }
+
+    // 스킬을 쓸 조건이 맞으면 시작한다. 범위 판정은 기본 공격처럼 공간 격자로 한다 (experiments/04).
+    private bool TryStartSkill()
+    {
+        using var marker = SkillMarker.Auto();
+        SkillDefinition skill = def.Skill;
+
+        // 타깃 중심 스킬(화살비)은 지금 공격하고 있는 적이 있을 때만 쓴다. 멀리 있는 적에게 쓰지 않게 한다.
+        if (skill.AreaCenter == SkillDefinition.Center.Target && (state != UnitState.Attack || target == null))
+        {
+            skillCooldown = SkillRetryInterval;
+            return false;
+        }
+
+        Vector3 center = skill.AreaCenter == SkillDefinition.Center.Target ? target.transform.position : transform.position;
+        if (!HasSkillTarget(skill, center))
+        {
+            skillCooldown = SkillRetryInterval;
+            return false;
+        }
+
+        skillCenter = center;
+        skillTimer = 0f;
+        skillApplied = false;
+        skillCooldown = skill.Cooldown;
+        ResetAttack(); // 스킬이 끝나면 기본 공격은 처음부터 다시
+        SetState(UnitState.Skill);
+        return true;
+    }
+
+    private void UpdateSkill()
+    {
+        SkillDefinition skill = def.Skill;
+        skillTimer += Time.deltaTime;
+
+        if (!skillApplied && skillTimer >= skill.HitTime)
+        {
+            ApplySkill(skill);
+            skillApplied = true;
+        }
+
+        // 다음 프레임부터 평소 행동(이동, 공격)으로 돌아간다. 상태는 그쪽에서 바꾼다.
+        if (skillTimer >= skill.Duration) skillTimer = -1f;
+    }
+
+    // 범위 안에 효과를 받을 유닛이 있는가. 피해는 살아 있는 적, 회복은 다친 아군(자기 포함)이 있어야 쓴다.
+    private bool HasSkillTarget(SkillDefinition skill, Vector3 center)
+    {
+        UnitGrid.Grid.Query(center, skill.Radius + UnitGrid.MoveMargin, Nearby);
+        foreach (Unit other in Nearby)
+        {
+            if (!IsSkillTarget(skill, other, center)) continue;
+            if (skill.AreaAffects == SkillDefinition.Affects.Enemies || other.hp < other.def.MaxHp) return true;
+        }
+        return false;
+    }
+
+    // 범위 안의 모든 대상에게 효과를 준다. 이펙트는 효과가 들어가는 순간 범위의 중심에 만든다.
+    private void ApplySkill(SkillDefinition skill)
+    {
+        using var marker = SkillMarker.Auto();
+        UnitGrid.Grid.Query(skillCenter, skill.Radius + UnitGrid.MoveMargin, Nearby);
+        foreach (Unit other in Nearby)
+        {
+            if (!IsSkillTarget(skill, other, skillCenter)) continue;
+
+            if (skill.AreaAffects == SkillDefinition.Affects.Enemies)
+                other.TakeDamage(skill.Amount);
+            else
+                other.Heal(skill.Amount);
+        }
+
+        if (skill.EffectPrefab != null)
+            Instantiate(skill.EffectPrefab, new Vector3(skillCenter.x, 0f, skillCenter.z), Quaternion.identity);
+    }
+
+    // 살아 있고, 효과를 받을 진영이고, 반경 안에 있는가. 격자는 칸 단위로 넉넉하게 돌려주므로 거리를 다시 잰다.
+    private bool IsSkillTarget(SkillDefinition skill, Unit other, Vector3 center)
+    {
+        if (other.IsDead) return false;
+        bool enemy = other.Team != Team;
+        if (enemy != (skill.AreaAffects == SkillDefinition.Affects.Enemies)) return false;
+
+        Vector3 offset = other.transform.position - center;
+        offset.y = 0f;
+        return offset.sqrMagnitude <= skill.Radius * skill.Radius;
     }
 
     // 가장 가까운 적을 찾는다. 가까운 범위의 칸부터 보고, 확실한 답이 없으면 범위를 두 배로 넓힌다.

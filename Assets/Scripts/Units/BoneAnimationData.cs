@@ -20,7 +20,7 @@ public class BoneAnimationData : ScriptableObject
     [field: SerializeField] public Texture2D Texture { get; private set; }
     [field: SerializeField] public int BoneCount { get; private set; }
 
-    // UnitState 순서(Idle, Move, Attack, Dead)로 들어 있다. 상태 번호로 바로 찾기 위해서다.
+    // UnitState 순서(Idle, Move, Attack, Dead, Skill)로 들어 있다. 상태 번호로 바로 찾기 위해서다.
     [field: SerializeField] public Clip[] Clips { get; private set; }
 
     // 구운 모든 프레임의 정점을 덮는 상자 (렌더러 기준 좌표). 화면 밖 판정에 쓴다.

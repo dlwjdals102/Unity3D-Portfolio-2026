@@ -21,4 +21,5 @@ MonoBehaviour:
   <AttackHitTime>k__BackingField: 0.1
   <ProjectilePrefab>k__BackingField: {fileID: 3219262716266015727, guid: 9e931c54cbeb29f42b55bc712c35e3da, type: 3}
   <ProjectileSpeed>k__BackingField: 12
+  <Skill>k__BackingField: {fileID: 11400000, guid: 6c6d9dff6eed6af45996978daf57b91d, type: 2}
   <Radius>k__BackingField: 0.5

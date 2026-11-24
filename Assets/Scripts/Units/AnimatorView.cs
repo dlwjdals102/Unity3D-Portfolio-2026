@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // Animator를 쓰는 실제 캐릭터 모델용 View.
-// 상태를 Animator의 정수 파라미터 `State`로 넘긴다. 값은 UnitState와 같다 (Idle=0, Move=1, Attack=2, Dead=3).
+// 상태를 Animator의 정수 파라미터 `State`로 넘긴다. 값은 UnitState와 같다 (Idle=0, Move=1, Attack=2, Dead=3, Skill=4).
 // 컨트롤러는 Any State에서 각 상태로 가는 전이를 'State == 값' 조건으로 가진다.
 // 상태별 클립은 컨트롤러가 정하고, 캐릭터마다 다른 클립은 Animator Override Controller로 바꿔 끼운다 (DESIGN.md 3번).
 public class AnimatorView : UnitView

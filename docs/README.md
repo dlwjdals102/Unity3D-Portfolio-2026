@@ -29,6 +29,7 @@
 | 09 | [블롭 그림자](experiments/09_blob_shadow.md) | 완료 |
 | 10 | [지속 성능 (20분)](experiments/10_sustained.md) | 완료 |
 | 11 | [메시 LOD](experiments/11_mesh_lod.md) | 완료 |
+| 12 | [스킬과 이펙트](experiments/12_skills.md) | 진행 중 |
 
 ## 원본 데이터
 
