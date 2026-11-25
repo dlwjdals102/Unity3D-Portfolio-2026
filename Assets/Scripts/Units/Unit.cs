@@ -42,6 +42,10 @@ public class Unit : MonoBehaviour
     public UnitDefinition Definition => def;
     public bool IsDead => hp <= 0f;
 
+    // 플레이어가 조종하는 유닛이면 true. AI(타깃 탐색, 이동, 공격, 스킬)를 돌리지 않고
+    // Steer로 받은 방향으로만 움직인다. 체력, 피해, 밀어내기, 상태 알림은 AI 유닛과 같다.
+    public bool ControlledByPlayer { get; set; }
+
     private UnitDefinition def;
     private UnitView view;
     private float hp;
@@ -78,6 +82,13 @@ public class Unit : MonoBehaviour
     private void Update()
     {
         if (IsDead) return;
+
+        // 움직임은 Steer가 이미 정했다. 겹친 유닛에게서 밀려나는 것만 한다.
+        if (ControlledByPlayer)
+        {
+            SeparateFromOthers();
+            return;
+        }
 
         // 타깃이 없거나 죽었을 때, 그리고 일정 간격마다 가장 가까운 적을 다시 찾는다.
         retargetTimer -= Time.deltaTime;
@@ -304,6 +315,26 @@ public class Unit : MonoBehaviour
         ResetAttack(); // 사거리 밖으로 나가면 하던 공격은 처음부터 다시
 
         Vector3 direction = toTarget.normalized;
+        transform.SetPositionAndRotation(
+            transform.position + direction * (def.MoveSpeed * Time.deltaTime),
+            Quaternion.LookRotation(direction));
+    }
+
+    // 플레이어 입력으로 움직인다. direction은 바닥(XZ) 방향이고 길이가 0~1이다 (조이스틱을 민 정도).
+    // 길이만큼 속도를 줄여, 조이스틱을 살짝 밀면 천천히 걷는다.
+    public void Steer(Vector3 direction)
+    {
+        if (IsDead) return;
+
+        direction.y = 0f;
+        direction = Vector3.ClampMagnitude(direction, 1f);
+        if (direction.sqrMagnitude < 0.0001f)
+        {
+            SetState(UnitState.Idle);
+            return;
+        }
+
+        SetState(UnitState.Move);
         transform.SetPositionAndRotation(
             transform.position + direction * (def.MoveSpeed * Time.deltaTime),
             Quaternion.LookRotation(direction));
