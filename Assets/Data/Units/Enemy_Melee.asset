@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5304ff85f8fbea043b6e5180ecefefdd, type: 3}
+  m_Name: Enemy_Melee
+  m_EditorClassIdentifier: Assembly-CSharp::UnitDefinition
+  <VisualPrefab>k__BackingField: {fileID: 7150682511566958223, guid: d0ad19d3a159791478179f08496c9f5d, type: 3}
+  <MaxHp>k__BackingField: 30
+  <MoveSpeed>k__BackingField: 2.5
+  <AttackDamage>k__BackingField: 3
+  <AttackRange>k__BackingField: 0.5
+  <AttackDuration>k__BackingField: 1.63
+  <AttackHitTime>k__BackingField: 0.72
+  <ProjectilePrefab>k__BackingField: {fileID: 0}
+  <ProjectileSpeed>k__BackingField: 12
+  <Skill>k__BackingField: {fileID: 0}
+  <Radius>k__BackingField: 0.5

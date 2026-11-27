@@ -46,6 +46,10 @@ public class Unit : MonoBehaviour
     // Steer로 받은 방향으로만 움직인다. 체력, 피해, 밀어내기, 상태 알림은 AI 유닛과 같다.
     public bool ControlledByPlayer { get; set; }
 
+    // 정해 두면 가장 가까운 적을 찾지 않고 이 유닛을 쫓는다. 서바이벌의 적은 모두 플레이어를 쫓는다.
+    // 비워 두면(Battle 씬) 지금처럼 공간 격자에서 가장 가까운 적을 찾는다.
+    public Unit FixedTarget { get; set; }
+
     private UnitDefinition def;
     private UnitView view;
     private float hp;
@@ -94,7 +98,7 @@ public class Unit : MonoBehaviour
         retargetTimer -= Time.deltaTime;
         if (target == null || target.IsDead || retargetTimer <= 0f)
         {
-            Unit nearest = FindNearestEnemy();
+            Unit nearest = ChooseTarget();
             if (nearest != target)
             {
                 target = nearest;
@@ -272,6 +276,14 @@ public class Unit : MonoBehaviour
         Vector3 offset = other.transform.position - center;
         offset.y = 0f;
         return offset.sqrMagnitude <= skill.Radius * skill.Radius;
+    }
+
+    // 정해진 타깃이 있으면 그 유닛, 없으면 가장 가까운 적.
+    // 정해진 타깃이 죽었으면 null을 돌려 서 있게 한다. 파괴된 오브젝트는 Unity의 == 비교에서 null과 같아 찾기로 넘어간다.
+    private Unit ChooseTarget()
+    {
+        if (FixedTarget != null) return FixedTarget.IsDead ? null : FixedTarget;
+        return FindNearestEnemy();
     }
 
     // 가장 가까운 적을 찾는다. 가까운 범위의 칸부터 보고, 확실한 답이 없으면 범위를 두 배로 넓힌다.

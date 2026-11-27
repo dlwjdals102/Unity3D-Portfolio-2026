@@ -12,6 +12,9 @@ public class PlayerController : MonoBehaviour
 
     private Unit unit;
 
+    // 플레이어의 Unit. 적이 쫓을 대상으로 쓴다. Awake에서 만들어진다.
+    public Unit Unit => unit;
+
     private void Awake()
     {
         unit = gameObject.AddComponent<Unit>();
@@ -28,5 +31,11 @@ public class PlayerController : MonoBehaviour
         // 카메라는 회전 없이 남쪽에서 내려다보므로, 입력의 위(y)가 화면 위쪽인 월드 +z와 같다.
         Vector2 input = move.action.ReadValue<Vector2>();
         unit.Steer(new Vector3(input.x, 0f, input.y));
+    }
+
+    // 전장 밖으로 나가지 못하게 한다. 이동(Steer)과 밀어내기(Unit.Update)가 모두 끝난 뒤에 당겨야 해서 LateUpdate에서 한다.
+    private void LateUpdate()
+    {
+        transform.position = SurvivalArena.Clamp(transform.position);
     }
 }
