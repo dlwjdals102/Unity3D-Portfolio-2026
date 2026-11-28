@@ -26,4 +26,12 @@ public class AnimatorView : UnitView
     {
         animator.SetInteger(StateParameter, (int)state);
     }
+
+    // 파라미터에 같은 값을 넣으면 전이가 일어나지 않는다. 상태를 이름으로 처음부터 재생한다.
+    // 컨트롤러의 상태 이름은 UnitState 이름과 같다 (BoneAnimationBaker의 StateOrder와 같은 약속).
+    public override void Replay(UnitState state)
+    {
+        animator.SetInteger(StateParameter, (int)state);
+        animator.Play(state.ToString(), 0, 0f);
+    }
 }

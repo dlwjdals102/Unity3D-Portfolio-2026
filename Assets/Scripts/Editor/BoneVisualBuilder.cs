@@ -19,7 +19,7 @@ public static class BoneVisualBuilder
     // 만들 LOD의 마지막 단계 (experiments/11). 합친 메시는 부위 11개라 LOD4부터 얇은 부위(투구 테두리 등)가 지워져
     // 머리에 구멍이 났다. LOD3(삼각형 약 19%)까지만 만들어, 아주 작게 보여도 그보다 거친 단계는 고르지 않게 한다.
     private const int MaxLodLevel = 3;
-    private static readonly string[] Characters = { "Knight", "Barbarian", "Ranger" };
+    private static readonly string[] Characters = { "Knight", "Barbarian", "Ranger", "Mage" };
 
     // 발밑 원 그림자 (experiments/09). 실시간 그림자 대신 쓴다.
     private const string BlobMaterialPath = "Assets/Materials/BlobShadow.mat";

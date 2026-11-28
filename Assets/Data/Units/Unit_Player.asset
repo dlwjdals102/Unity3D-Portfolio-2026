@@ -12,14 +12,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5304ff85f8fbea043b6e5180ecefefdd, type: 3}
   m_Name: Unit_Player
   m_EditorClassIdentifier: Assembly-CSharp::UnitDefinition
-  <VisualPrefab>k__BackingField: {fileID: 5084015193860252090, guid: 8703593e594ef2d4398cbd2325baa25e, type: 3}
+  <VisualPrefab>k__BackingField: {fileID: 6012634405121375578, guid: 8c4ad9f830387364f885e1a9225f9c70, type: 3}
   <MaxHp>k__BackingField: 100
   <MoveSpeed>k__BackingField: 4
-  <AttackDamage>k__BackingField: 6
-  <AttackRange>k__BackingField: 0.5
-  <AttackDuration>k__BackingField: 1.07
+  <AttackDamage>k__BackingField: 10
+  <AttackRange>k__BackingField: 8
+  <AttackDuration>k__BackingField: 0.8
   <AttackHitTime>k__BackingField: 0.58
-  <ProjectilePrefab>k__BackingField: {fileID: 0}
-  <ProjectileSpeed>k__BackingField: 12
+  <ProjectilePrefab>k__BackingField: {fileID: 3219262716266015727, guid: 9e931c54cbeb29f42b55bc712c35e3da, type: 3}
+  <ProjectileSpeed>k__BackingField: 14
   <Skill>k__BackingField: {fileID: 0}
   <Radius>k__BackingField: 0.5

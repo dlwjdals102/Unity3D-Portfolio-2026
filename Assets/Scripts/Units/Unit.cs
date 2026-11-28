@@ -42,8 +42,8 @@ public class Unit : MonoBehaviour
     public UnitDefinition Definition => def;
     public bool IsDead => hp <= 0f;
 
-    // 플레이어가 조종하는 유닛이면 true. AI(타깃 탐색, 이동, 공격, 스킬)를 돌리지 않고
-    // Steer로 받은 방향으로만 움직인다. 체력, 피해, 밀어내기, 상태 알림은 AI 유닛과 같다.
+    // 플레이어가 조종하는 유닛이면 true. 적을 쫓는 AI를 돌리지 않고 Steer로 받은 방향으로 움직이며,
+    // 기본 공격은 사거리 안의 가장 가까운 적에게 자동으로 한다. 체력, 피해, 밀어내기, 상태 알림은 AI 유닛과 같다.
     public bool ControlledByPlayer { get; set; }
 
     // 정해 두면 가장 가까운 적을 찾지 않고 이 유닛을 쫓는다. 서바이벌의 적은 모두 플레이어를 쫓는다.
@@ -58,6 +58,8 @@ public class Unit : MonoBehaviour
     private float attackTimer;
     private bool hitApplied;
     private float retargetTimer; // 0에서 시작하므로 첫 Update에서 바로 탐색한다
+    private bool steering;       // 플레이어 유닛이 이번 프레임에 입력으로 움직였는가
+    private float actionHold;    // 플레이어 유닛이 서 있을 때 지금 동작(공격, 스킬)을 더 유지할 시간
 
     // 스킬 (experiments/12)
     private float skillCooldown;   // 0 이하가 되면 쓸 수 있다
@@ -87,9 +89,9 @@ public class Unit : MonoBehaviour
     {
         if (IsDead) return;
 
-        // 움직임은 Steer가 이미 정했다. 겹친 유닛에게서 밀려나는 것만 한다.
         if (ControlledByPlayer)
         {
+            UpdatePlayer();
             SeparateFromOthers();
             return;
         }
@@ -288,7 +290,7 @@ public class Unit : MonoBehaviour
 
     // 가장 가까운 적을 찾는다. 가까운 범위의 칸부터 보고, 확실한 답이 없으면 범위를 두 배로 넓힌다.
     // 기준 버전은 살아 있는 모든 유닛을 훑었다. 결과는 같고 보는 유닛 수만 줄인다 (experiments/04).
-    private Unit FindNearestEnemy()
+    public Unit FindNearestEnemy()
     {
         using var marker = FindTargetMarker.Auto();
         Vector3 position = transform.position;
@@ -333,23 +335,107 @@ public class Unit : MonoBehaviour
     }
 
     // 플레이어 입력으로 움직인다. direction은 바닥(XZ) 방향이고 길이가 0~1이다 (조이스틱을 민 정도).
-    // 길이만큼 속도를 줄여, 조이스틱을 살짝 밀면 천천히 걷는다.
+    // 길이만큼 속도를 줄여, 조이스틱을 살짝 밀면 천천히 걷는다. 상태(동작)는 UpdatePlayer가 공격과 함께 보고 정한다.
     public void Steer(Vector3 direction)
     {
         if (IsDead) return;
 
         direction.y = 0f;
         direction = Vector3.ClampMagnitude(direction, 1f);
-        if (direction.sqrMagnitude < 0.0001f)
-        {
-            SetState(UnitState.Idle);
-            return;
-        }
+        steering = direction.sqrMagnitude >= 0.0001f;
+        if (!steering) return;
 
-        SetState(UnitState.Move);
         transform.SetPositionAndRotation(
             transform.position + direction * (def.MoveSpeed * Time.deltaTime),
             Quaternion.LookRotation(direction));
+    }
+
+    // 플레이어 유닛의 자동 기본 공격과 동작. 공격 간격(AttackDuration)마다 사거리 안의 가장 가까운 적을 노린다.
+    // 움직이는 동안에도 쏜다. 뼈 애니메이션 텍스처는 동작을 하나만 재생하므로, 움직이면 달리기 동작을 우선하고
+    // 서 있을 때만 쏘는 순간 타깃 쪽으로 몸을 돌려 공격 동작을 처음부터 재생한다.
+    // 메이지의 공격 클립은 반복하지 않아, 상태를 '공격'으로 두기만 하면 첫 발 뒤로는 마지막 자세에 멈춰 있었다.
+    private void UpdatePlayer()
+    {
+        // 쏠 준비가 된 뒤 사거리 안에 적이 없으면 기다렸다가, 들어오는 즉시 쏜다.
+        attackTimer = Mathf.Min(attackTimer + Time.deltaTime, def.AttackDuration);
+        bool fired = false;
+        if (attackTimer >= def.AttackDuration)
+        {
+            Unit nearest = FindNearestEnemy();
+            if (nearest != null && IsInAttackRange(nearest))
+            {
+                target = nearest;
+                Hit();
+                attackTimer = 0f;
+                fired = true;
+            }
+        }
+
+        actionHold -= Time.deltaTime;
+        bool castingSkill = state == UnitState.Skill && actionHold > 0f;
+        if (steering)
+        {
+            SetState(UnitState.Move);
+            actionHold = 0f;
+        }
+        else if (fired && !castingSkill)
+        {
+            // 쏜 동작은 다음 발을 쏠 수 있을 때까지 둔다. 스킬 동작 중에 쏜 발은 동작을 바꾸지 않는다.
+            FaceToward(target.transform.position);
+            PlayAction(UnitState.Attack, def.AttackDuration);
+        }
+        else if (actionHold <= 0f)
+        {
+            SetState(UnitState.Idle);
+        }
+        steering = false; // 다음 프레임에 Steer가 다시 알려 준다
+    }
+
+    // 플레이어가 버튼으로 쓰는 스킬. 효과(범위 판정, 피해나 회복, 이펙트)는 누르는 순간 바로 들어간다.
+    // 쿨다운과 범위 중심은 부르는 쪽(PlayerSkills)이 정한다. 서 있으면 스킬 동작을 그 길이만큼 보여 준다.
+    public void CastSkill(SkillDefinition skill, Vector3 center)
+    {
+        if (IsDead) return;
+
+        skillCenter = center;
+        ApplySkill(skill);
+        if (!steering)
+        {
+            if (skill.AreaCenter == SkillDefinition.Center.Target) FaceToward(center);
+            PlayAction(UnitState.Skill, skill.Duration);
+        }
+    }
+
+    // 동작을 처음부터 재생하고 정해진 시간 동안 유지한다. 같은 동작이어도 다시 시작한다 (반복하지 않는 클립).
+    private void PlayAction(UnitState action, float holdSeconds)
+    {
+        state = action;
+        view.Replay(action);
+        actionHold = holdSeconds;
+    }
+
+    private void FaceToward(Vector3 point)
+    {
+        Vector3 offset = point - transform.position;
+        offset.y = 0f;
+        if (offset.sqrMagnitude > 0.0001f) transform.rotation = Quaternion.LookRotation(offset);
+    }
+
+    private bool IsInAttackRange(Unit other)
+    {
+        Vector3 offset = other.transform.position - transform.position;
+        offset.y = 0f;
+        float reach = def.AttackRange + def.Radius + other.def.Radius;
+        return offset.sqrMagnitude <= reach * reach;
+    }
+
+    // 타격 한 번. 원거리는 투사체를 쏘고(닿을 때 피해), 근접은 바로 피해를 준다.
+    private void Hit()
+    {
+        if (def.ProjectilePrefab != null)
+            FireProjectile();
+        else
+            target.TakeDamage(def.AttackDamage);
     }
 
     // 데이터의 타이밍으로 공격한다. 애니메이션 이벤트를 쓰지 않는다 (DESIGN.md 4번).
@@ -363,10 +449,7 @@ public class Unit : MonoBehaviour
 
         if (!hitApplied && attackTimer >= def.AttackHitTime)
         {
-            if (def.ProjectilePrefab != null)
-                FireProjectile();
-            else
-                target.TakeDamage(def.AttackDamage);
+            Hit();
             hitApplied = true;
         }
 

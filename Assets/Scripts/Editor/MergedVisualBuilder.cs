@@ -9,7 +9,7 @@ public static class MergedVisualBuilder
 {
     private const string SourceFolder = "Assets/Prefabs/Units";
     private const string MeshFolder = "Assets/Meshes/Units";
-    private static readonly string[] Sources = { "Visual_Knight", "Visual_Barbarian", "Visual_Ranger" };
+    private static readonly string[] Sources = { "Visual_Knight", "Visual_Barbarian", "Visual_Ranger", "Visual_Mage" };
 
     [MenuItem("Tools/Units/Build Merged Visuals")]
     public static void BuildAll()

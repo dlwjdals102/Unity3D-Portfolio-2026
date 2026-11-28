@@ -9,7 +9,7 @@ using UnityEngine;
 public static class BoneAnimationBaker
 {
     private const string OutputFolder = "Assets/Animation/Baked";
-    private static readonly string[] Sources = { "Visual_Knight_Merged", "Visual_Barbarian_Merged", "Visual_Ranger_Merged" };
+    private static readonly string[] Sources = { "Visual_Knight_Merged", "Visual_Barbarian_Merged", "Visual_Ranger_Merged", "Visual_Mage_Merged" };
 
     // UnitState 번호 순서. 컨트롤러의 상태 이름과 같아야 한다.
     private static readonly string[] StateOrder = { "Idle", "Move", "Attack", "Dead", "Skill" };
