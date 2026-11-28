@@ -41,6 +41,7 @@ public class Unit : MonoBehaviour
     public Team Team { get; private set; }
     public UnitDefinition Definition => def;
     public bool IsDead => hp <= 0f;
+    public float Hp => hp;
 
     // 플레이어가 조종하는 유닛이면 true. 적을 쫓는 AI를 돌리지 않고 Steer로 받은 방향으로 움직이며,
     // 기본 공격은 사거리 안의 가장 가까운 적에게 자동으로 한다. 체력, 피해, 밀어내기, 상태 알림은 AI 유닛과 같다.
@@ -49,6 +50,14 @@ public class Unit : MonoBehaviour
     // 정해 두면 가장 가까운 적을 찾지 않고 이 유닛을 쫓는다. 서바이벌의 적은 모두 플레이어를 쫓는다.
     // 비워 두면(Battle 씬) 지금처럼 공간 격자에서 가장 가까운 적을 찾는다.
     public Unit FixedTarget { get; set; }
+
+    // 플레이어 강화(서바이벌 레벨업)로 바뀌는 기본 공격 값. 데이터(UnitDefinition)는 그대로 두고 여기에 더하거나 곱한다.
+    // 적과 Battle 씬 유닛은 기본값(0, 1)이라 데이터 값 그대로 공격한다.
+    public float AttackDamageBonus { get; set; }
+    public float AttackIntervalScale { get; set; } = 1f;
+
+    private float AttackDamage => def.AttackDamage + AttackDamageBonus;
+    private float AttackInterval => def.AttackDuration * AttackIntervalScale;
 
     private UnitDefinition def;
     private UnitView view;
@@ -238,7 +247,7 @@ public class Unit : MonoBehaviour
     }
 
     // 범위 안에 효과를 받을 유닛이 있는가. 피해는 살아 있는 적, 회복은 다친 아군(자기 포함)이 있어야 쓴다.
-    private bool HasSkillTarget(SkillDefinition skill, Vector3 center)
+    public bool HasSkillTarget(SkillDefinition skill, Vector3 center)
     {
         UnitGrid.Grid.Query(center, skill.Radius + UnitGrid.MoveMargin, Nearby);
         foreach (Unit other in Nearby)
@@ -357,9 +366,9 @@ public class Unit : MonoBehaviour
     private void UpdatePlayer()
     {
         // 쏠 준비가 된 뒤 사거리 안에 적이 없으면 기다렸다가, 들어오는 즉시 쏜다.
-        attackTimer = Mathf.Min(attackTimer + Time.deltaTime, def.AttackDuration);
+        attackTimer = Mathf.Min(attackTimer + Time.deltaTime, AttackInterval);
         bool fired = false;
-        if (attackTimer >= def.AttackDuration)
+        if (attackTimer >= AttackInterval)
         {
             Unit nearest = FindNearestEnemy();
             if (nearest != null && IsInAttackRange(nearest))
@@ -382,7 +391,7 @@ public class Unit : MonoBehaviour
         {
             // 쏜 동작은 다음 발을 쏠 수 있을 때까지 둔다. 스킬 동작 중에 쏜 발은 동작을 바꾸지 않는다.
             FaceToward(target.transform.position);
-            PlayAction(UnitState.Attack, def.AttackDuration);
+            PlayAction(UnitState.Attack, AttackInterval);
         }
         else if (actionHold <= 0f)
         {
@@ -435,7 +444,7 @@ public class Unit : MonoBehaviour
         if (def.ProjectilePrefab != null)
             FireProjectile();
         else
-            target.TakeDamage(def.AttackDamage);
+            target.TakeDamage(AttackDamage);
     }
 
     // 데이터의 타이밍으로 공격한다. 애니메이션 이벤트를 쓰지 않는다 (DESIGN.md 4번).
@@ -453,9 +462,9 @@ public class Unit : MonoBehaviour
             hitApplied = true;
         }
 
-        if (attackTimer >= def.AttackDuration)
+        if (attackTimer >= AttackInterval)
         {
-            attackTimer -= def.AttackDuration;
+            attackTimer -= AttackInterval;
             hitApplied = false;
         }
     }
@@ -465,7 +474,7 @@ public class Unit : MonoBehaviour
     {
         Vector3 origin = transform.position + Vector3.up * Projectile.BodyHeight;
         Projectile projectile = Instantiate(def.ProjectilePrefab, origin, Quaternion.identity);
-        projectile.Launch(target, def.AttackDamage, def.ProjectileSpeed);
+        projectile.Launch(target, AttackDamage, def.ProjectileSpeed);
     }
 
     private void ResetAttack()

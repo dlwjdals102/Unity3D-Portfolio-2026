@@ -31,6 +31,10 @@ public class UnitDefinition : ScriptableObject
     [field: Header("스킬 (비우면 스킬 없음)")]
     [field: SerializeField] public SkillDefinition Skill { get; private set; }
 
+    [field: Header("서바이벌")]
+    [field: Tooltip("적으로 쓰러졌을 때 플레이어가 바로 얻는 경험치. Battle 씬은 읽지 않는다.")]
+    [field: SerializeField] public int Experience { get; private set; } = 1;
+
     [field: Header("크기")]
     [field: Tooltip("거리 계산에 쓰는 반지름. 메시 크기를 읽지 않는다.")]
     [field: SerializeField] public float Radius { get; private set; } = 0.5f;

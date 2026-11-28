@@ -43,4 +43,16 @@ public class SkillDefinition : ScriptableObject
     [field: Header("이펙트")]
     [field: Tooltip("효과가 들어가는 순간 범위의 중심에 생성한다. 비워 두면 이펙트 없이 효과만 준다.")]
     [field: SerializeField] public GameObject EffectPrefab { get; private set; }
+
+    // 강화된 값을 담은 실행 중 사본을 만든다 (서바이벌 레벨업). 에셋은 바꾸지 않는다.
+    // 쿨다운은 너무 짧아지지 않게 1초 아래로 내리지 않는다. 사본은 만든 쪽이 다 쓰면 Destroy한다.
+    public SkillDefinition CreateLeveled(float amountBonus, float radiusBonus, float cooldownReduction)
+    {
+        SkillDefinition copy = Instantiate(this);
+        copy.name = name;
+        copy.Amount = Amount + amountBonus;
+        copy.Radius = Radius + radiusBonus;
+        copy.Cooldown = Mathf.Max(1f, Cooldown - cooldownReduction);
+        return copy;
+    }
 }

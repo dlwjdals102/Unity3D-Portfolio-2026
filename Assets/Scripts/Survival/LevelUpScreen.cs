@@ -1,0 +1,87 @@
+using System.Collections.Generic;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+// 레벨업 화면. 레벨이 오르면 게임을 멈추고 선택지(새 스킬 얻기, 가진 것 강화)를 보여 준다.
+// 한 번에 여러 레벨이 오르면 하나를 고를 때마다 다음 선택지를 이어서 보여 준다.
+// 정식 UI(SCOPE 8번)를 만들기 전의 최소 화면이다.
+public class LevelUpScreen : MonoBehaviour
+{
+    private const float ChoiceSpacing = 470f; // 선택지 사이 간격 (기준 해상도 1920 × 1080)
+
+    [SerializeField] private PlayerLevel level;
+    [SerializeField] private PlayerUpgrades upgrades;
+
+    [Header("선택 화면")]
+    [SerializeField] private GameObject choicePanel;
+    [SerializeField] private Button[] choiceButtons;
+    [SerializeField] private TMP_Text[] choiceTitles;
+    [SerializeField] private TMP_Text[] choiceDescriptions;
+
+    private List<PlayerUpgrades.Choice> shown;
+    private int pending; // 아직 고르지 않은 레벨업 수
+
+    private void Awake()
+    {
+        for (int i = 0; i < choiceButtons.Length; i++)
+        {
+            int index = i; // 람다가 반복 변수 대신 이 값을 붙잡게 한다
+            choiceButtons[i].onClick.AddListener(() => Choose(index));
+        }
+        choicePanel.SetActive(false);
+    }
+
+    private void OnEnable() => level.LeveledUp += OnLeveledUp;
+    private void OnDisable() => level.LeveledUp -= OnLeveledUp;
+
+    private void OnLeveledUp(int newLevel)
+    {
+        pending++;
+        if (!choicePanel.activeSelf) ShowNext();
+    }
+
+    private void ShowNext()
+    {
+        shown = upgrades.RollChoices(choiceButtons.Length);
+        if (shown.Count == 0)
+        {
+            // 모두 최대 레벨이라 고를 것이 없다
+            pending = 0;
+            Close();
+            return;
+        }
+
+        for (int i = 0; i < choiceButtons.Length; i++)
+        {
+            bool used = i < shown.Count;
+            choiceButtons[i].gameObject.SetActive(used);
+            if (!used) continue;
+            choiceTitles[i].text = shown[i].title;
+            choiceDescriptions[i].text = shown[i].description;
+
+            // 보이는 선택지만 가운데를 기준으로 고르게 놓는다 (둘이면 왼쪽으로 치우치지 않게).
+            var rect = (RectTransform)choiceButtons[i].transform;
+            rect.anchoredPosition = new Vector2((i - (shown.Count - 1) * 0.5f) * ChoiceSpacing, rect.anchoredPosition.y);
+        }
+        choicePanel.SetActive(true);
+        Time.timeScale = 0f; // 고르는 동안 전투를 멈춘다. UI는 멈춘 시간과 상관없이 동작한다
+    }
+
+    private void Choose(int index)
+    {
+        upgrades.Apply(shown[index]);
+        pending--;
+        if (pending > 0) ShowNext();
+        else Close();
+    }
+
+    private void Close()
+    {
+        choicePanel.SetActive(false);
+        Time.timeScale = 1f;
+    }
+
+    // 씬을 벗어나며 멈춘 채로 남지 않게 한다.
+    private void OnDestroy() => Time.timeScale = 1f;
+}

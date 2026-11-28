@@ -1,43 +1,55 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 
-// 플레이어가 버튼으로 쓰는 스킬들. 슬롯마다 스킬 데이터(experiments/12의 SkillDefinition)와 입력 동작을 하나씩 둔다.
-// 쿨다운을 세고, 버튼이 눌린 프레임에 쓸 수 있으면 범위 중심을 정해 Unit.CastSkill을 부른다.
+// 플레이어의 스킬들. 슬롯마다 스킬 데이터(experiments/12의 SkillDefinition)를 하나씩 둔다.
+// 처음에는 모든 슬롯이 잠겨 있고, 레벨업(PlayerUpgrades)이 강화된 사본을 넣어 주면 열린다.
+// 이 장르의 표준대로 스킬은 자동으로 쓴다(2026-11-28). 쿨다운이 끝나고 조건이 맞으면 범위 중심을 정해 Unit.CastSkill을 부른다.
 // 범위 판정, 피해와 회복, 이펙트는 Unit(적 AI가 쓰던 스킬 코드)이 한다.
 public class PlayerSkills : MonoBehaviour
 {
-    [System.Serializable]
-    private struct Slot
-    {
-        public SkillDefinition skill;
-        [Tooltip("InputSystem_Actions의 Player/Skill1~3. 키보드 숫자 키와 화면 버튼(OnScreenButton)이 연결되어 있다.")]
-        public InputActionReference button;
-    }
-
     // 화살비처럼 적을 중심으로 쓰는 스킬이 적을 찾는 최대 거리. 화면 세로 반폭(약 12m)과 비슷하게 두어 화면 밖에는 떨어뜨리지 않는다.
     private const float TargetSearchRange = 12f;
 
-    [SerializeField] private PlayerController player;
-    [SerializeField] private Slot[] slots;
+    // 조건(범위 안의 적, 잃은 체력)이 맞지 않으면 이만큼 뒤에 다시 본다. 매 프레임 격자를 검색하지 않게 한다 (적 AI와 같은 값).
+    private const float RetryInterval = 0.5f;
 
-    private float[] cooldowns; // 남은 쿨다운(초). 0 이하면 쓸 수 있다
+    [SerializeField] private PlayerController player;
+    [Tooltip("1레벨 값. 강화는 이 값에 더한 실행 중 사본으로 한다.")]
+    [SerializeField] private SkillDefinition[] slots;
+
+    private SkillDefinition[] current; // 지금 쓰는 강화된 사본. 비어 있으면 잠긴 슬롯
+    private float[] cooldowns;         // 남은 쿨다운(초). 0 이하면 쓸 수 있다
+    private bool[] waitingRetry;       // 쿨다운이 아니라 조건을 기다리는 중인가 (화면 표시는 '쓸 수 있음'으로 둔다)
 
     public int SlotCount => slots.Length;
+    public SkillDefinition BaseSkill(int slot) => slots[slot];
+    public bool IsUnlocked(int slot) => current[slot] != null;
 
-    // 화면 표시용. 1이면 방금 썼고 0이면 쓸 수 있다.
-    public float CooldownRatio(int slot) =>
-        cooldowns[slot] <= 0f ? 0f : cooldowns[slot] / slots[slot].skill.Cooldown;
-
-    private void Awake() => cooldowns = new float[slots.Length];
-
-    private void OnEnable()
+    // 화면 표시용. 1이면 쓸 수 없고(잠김, 방금 씀) 0이면 쓸 수 있다.
+    public float CooldownRatio(int slot)
     {
-        foreach (Slot slot in slots) slot.button.action.Enable();
+        if (current[slot] == null) return 1f;
+        if (waitingRetry[slot] || cooldowns[slot] <= 0f) return 0f;
+        return Mathf.Min(1f, cooldowns[slot] / current[slot].Cooldown);
     }
 
-    private void OnDisable()
+    // 강화된 사본으로 바꾼다. 잠긴 슬롯이면 이것으로 열린다. 남은 쿨다운은 그대로 둔다.
+    public void SetCurrent(int slot, SkillDefinition leveled)
     {
-        foreach (Slot slot in slots) slot.button.action.Disable();
+        if (current[slot] != null) Destroy(current[slot]);
+        current[slot] = leveled;
+    }
+
+    private void Awake()
+    {
+        current = new SkillDefinition[slots.Length];
+        cooldowns = new float[slots.Length];
+        waitingRetry = new bool[slots.Length];
+    }
+
+    private void OnDestroy()
+    {
+        foreach (SkillDefinition copy in current)
+            if (copy != null) Destroy(copy);
     }
 
     private void Update()
@@ -47,13 +59,20 @@ public class PlayerSkills : MonoBehaviour
 
         for (int i = 0; i < slots.Length; i++)
         {
+            SkillDefinition skill = current[i];
+            if (skill == null) continue;
+
             cooldowns[i] -= Time.deltaTime;
-            if (cooldowns[i] <= 0f && slots[i].button.action.WasPressedThisFrame() && TryCast(unit, slots[i].skill))
-                cooldowns[i] = slots[i].skill.Cooldown;
+            if (cooldowns[i] > 0f) continue;
+
+            bool cast = TryCast(unit, skill);
+            waitingRetry[i] = !cast;
+            cooldowns[i] = cast ? skill.Cooldown : RetryInterval;
         }
     }
 
-    // 범위 중심을 정해 쓴다. 적 중심 스킬인데 근처에 적이 없으면 쓰지 않는다 (쿨다운도 쓰지 않는다).
+    // 조건이 맞으면 범위 중심을 정해 쓴다.
+    // 적에게 쓰는 스킬은 범위 안에 적이 있을 때, 회복 스킬은 잃은 체력이 회복량 이상일 때만 쓴다 (조금 다쳤을 때 낭비하지 않게).
     private static bool TryCast(Unit unit, SkillDefinition skill)
     {
         Vector3 center = unit.transform.position;
@@ -63,6 +82,14 @@ public class PlayerSkills : MonoBehaviour
             if (nearest == null) return false;
             center = nearest.transform.position;
             if ((center - unit.transform.position).sqrMagnitude > TargetSearchRange * TargetSearchRange) return false;
+        }
+        else if (skill.AreaAffects == SkillDefinition.Affects.Allies)
+        {
+            if (unit.Definition.MaxHp - unit.Hp < skill.Amount) return false;
+        }
+        else if (!unit.HasSkillTarget(skill, center))
+        {
+            return false;
         }
 
         unit.CastSkill(skill, center);
