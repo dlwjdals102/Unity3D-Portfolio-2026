@@ -55,6 +55,43 @@ public class SpatialGrid
         return min.x == 0 && min.y == 0 && max.x == width - 1 && max.y == height - 1;
     }
 
+    // center에서 가로세로 range 안의 칸 중, 둘레 3 × 3칸에 ally가 아닌 살아 있는 유닛이 가장 많은 곳의 중심을 찾는다.
+    // 한 칸만 세지 않고 둘레까지 세는 것은 넓은 범위 스킬(메테오)이 무리 전체를 덮는 자리를 고르기 위해서다.
+    // 그런 유닛이 하나도 없으면 false.
+    public bool TryFindDensestEnemyArea(Vector3 center, float range, Team ally, out Vector3 areaCenter)
+    {
+        Vector2Int min = CellOf(center - new Vector3(range, 0f, range));
+        Vector2Int max = CellOf(center + new Vector3(range, 0f, range));
+        int bestCount = 0;
+        Vector2Int best = default;
+
+        for (int z = min.y; z <= max.y; z++)
+        {
+            for (int x = min.x; x <= max.x; x++)
+            {
+                int count = 0;
+                for (int dz = -1; dz <= 1; dz++)
+                {
+                    for (int dx = -1; dx <= 1; dx++)
+                    {
+                        int nx = x + dx, nz = z + dz;
+                        if (nx < 0 || nz < 0 || nx >= width || nz >= height) continue;
+                        foreach (Unit unit in cells[nz * width + nx])
+                            if (unit.Team != ally && !unit.IsDead) count++;
+                    }
+                }
+                if (count > bestCount)
+                {
+                    bestCount = count;
+                    best = new Vector2Int(x, z);
+                }
+            }
+        }
+
+        areaCenter = new Vector3(origin.x + (best.x + 0.5f) * cellSize, 0f, origin.y + (best.y + 0.5f) * cellSize);
+        return bestCount > 0;
+    }
+
     // 격자 밖의 위치는 가장자리 칸으로 몰아넣는다.
     // Add와 Query가 같은 규칙으로 몰아넣으므로, 밖으로 밀려난 유닛도 Query에서 빠지지 않는다.
     private Vector2Int CellOf(Vector3 position)

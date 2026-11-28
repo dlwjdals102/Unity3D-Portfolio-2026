@@ -7,7 +7,7 @@ using UnityEngine;
 // 레벨업 화면은 RollChoices로 선택지를 받고, 고른 것을 Apply로 적용한다.
 public class PlayerUpgrades : MonoBehaviour
 {
-    public enum Kind { Attack, SkillUnlock, SkillUpgrade }
+    public enum Kind { Attack, SkillUnlock, SkillUpgrade, Vitality }
 
     public struct Choice
     {
@@ -41,7 +41,12 @@ public class PlayerUpgrades : MonoBehaviour
     [Header("스킬 (PlayerSkills 슬롯과 같은 순서. 얻기 전에는 0레벨)")]
     [SerializeField] private SkillTrack[] skillTracks;
 
+    [Header("생명력 패시브 (처음에는 0레벨). 회복 스킬이 없어 버티는 힘을 여기서 얻는다")]
+    [SerializeField] private float maxHpPerLevel = 10f;
+    [SerializeField] private float regenPerLevel = 0.5f;
+
     private int attackLevel = 1;
+    private int vitalityLevel;
     private int[] skillLevels;
 
     private readonly List<Choice> candidates = new List<Choice>();
@@ -59,6 +64,14 @@ public class PlayerUpgrades : MonoBehaviour
                 kind = Kind.Attack,
                 title = $"기본 공격 {attackLevel + 1}레벨",
                 description = $"피해 +{attackDamagePerLevel}, 공격 간격 -{(1f - attackIntervalScalePerLevel) * 100f:0}%",
+            });
+
+        if (vitalityLevel < maxLevel)
+            candidates.Add(new Choice
+            {
+                kind = Kind.Vitality,
+                title = $"생명력 {vitalityLevel + 1}레벨",
+                description = $"최대 체력 +{maxHpPerLevel:0}, 초당 회복 +{regenPerLevel:0.#}",
             });
 
         for (int i = 0; i < skillTracks.Length; i++)
@@ -114,6 +127,14 @@ public class PlayerUpgrades : MonoBehaviour
                 Unit unit = player.Unit;
                 unit.AttackDamageBonus += attackDamagePerLevel;
                 unit.AttackIntervalScale *= attackIntervalScalePerLevel;
+                break;
+
+            case Kind.Vitality:
+                vitalityLevel++;
+                Unit body = player.Unit;
+                body.MaxHpBonus += maxHpPerLevel;
+                body.Heal(maxHpPerLevel); // 늘어난 만큼 지금 체력도 채운다
+                body.HpRegenPerSecond += regenPerLevel;
                 break;
 
             case Kind.SkillUnlock:

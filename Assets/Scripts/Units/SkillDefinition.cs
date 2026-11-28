@@ -10,7 +10,8 @@ public class SkillDefinition : ScriptableObject
     public enum Center
     {
         Self,    // 자기 위치 (회전베기, 치유)
-        Target,  // 지금 공격하는 타깃의 위치 (화살비)
+        Target,  // 지금 공격하는 타깃의 위치 (화살비, 낙뢰)
+        Densest, // 근처에서 적이 가장 많이 모인 곳 (메테오). 서바이벌 플레이어 스킬만 쓴다
     }
 
     // 범위 안에서 효과를 받는 쪽

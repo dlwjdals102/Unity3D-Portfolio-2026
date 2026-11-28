@@ -43,6 +43,109 @@ public static class SkillEffectBuilder
         AssetDatabase.SaveAssets();
     }
 
+    // 서바이벌 플레이어(메이지)의 스킬 이펙트. 실험 12 이펙트는 Battle 벤치마크의 적이 쓰므로 다시 만들지 않도록 메뉴를 나눴다.
+    // 머티리얼도 새로 고치지 않고 이미 있는 것을 쓴다.
+    [MenuItem("Tools/FX/Build Mage Skill Effects")]
+    public static void BuildMage()
+    {
+        Material glow = AssetDatabase.LoadAssetAtPath<Material>($"{MaterialFolder}/FX_Glow.mat");
+        Material ring = AssetDatabase.LoadAssetAtPath<Material>($"{MaterialFolder}/FX_Ring.mat");
+        Material streak = AssetDatabase.LoadAssetAtPath<Material>($"{MaterialFolder}/FX_Streak.mat");
+
+        scene = EditorSceneManager.NewPreviewScene();
+        try
+        {
+            Save(BuildFrostNova(glow, ring), "Skill_FrostNova");
+            Save(BuildLightning(glow, streak, ring), "Skill_Lightning");
+            Save(BuildMeteor(glow, ring), "Skill_Meteor");
+        }
+        finally
+        {
+            EditorSceneManager.ClosePreviewScene(scene);
+        }
+        AssetDatabase.SaveAssets();
+    }
+
+    // 서리 폭발: 바깥으로 퍼지는 하늘색 냉기와, 반경까지 퍼지는 고리
+    private static GameObject BuildFrostNova(Material glow, Material ring)
+    {
+        float radius = Skill("Skill_FrostNova").Radius;
+        var root = NewRoot("FX_FrostNova");
+        var shards = AddSystem(root, glow, count: 24, lifetime: 0.45f, size: 0.35f, color: new Color(0.6f, 0.9f, 1f));
+        var shape = shards.shape;
+        shape.shapeType = ParticleSystemShapeType.Circle;
+        shape.radius = 0.5f;
+        shape.rotation = new Vector3(90f, 0f, 0f);
+        var main = shards.main;
+        main.startSpeed = 7f;
+
+        AddGroundRing(root, ring, radius, lifetime: 0.45f, color: new Color(0.5f, 0.85f, 1f));
+        return root;
+    }
+
+    // 낙뢰: 위에서 내리꽂히는 번개 줄기 몇 개와, 땅에 튀는 빛과 고리
+    private static GameObject BuildLightning(Material glow, Material streak, Material ring)
+    {
+        float radius = Skill("Skill_Lightning").Radius;
+        var root = NewRoot("FX_Lightning");
+        var bolts = AddSystem(root, streak, count: 4, lifetime: 0.15f, size: 0.6f, color: new Color(1f, 1f, 0.75f));
+        var shape = bolts.shape;
+        shape.shapeType = ParticleSystemShapeType.Circle;
+        shape.radius = 0.4f;
+        shape.rotation = new Vector3(90f, 0f, 0f);
+        shape.position = new Vector3(0f, 8f, 0f);
+        var velocity = bolts.velocityOverLifetime;
+        velocity.enabled = true;
+        velocity.space = ParticleSystemSimulationSpace.World;
+        velocity.y = new ParticleSystem.MinMaxCurve(-55f);
+        var renderer = bolts.GetComponent<ParticleSystemRenderer>();
+        renderer.renderMode = ParticleSystemRenderMode.Stretch;
+        renderer.lengthScale = 1f;
+        renderer.velocityScale = 0.12f;
+
+        var sparks = new GameObject("Sparks");
+        sparks.transform.SetParent(root.transform, false);
+        var sparkSystem = AddSystem(sparks, glow, count: 12, lifetime: 0.3f, size: 0.4f, color: new Color(1f, 0.95f, 0.5f));
+        var sparkMain = sparkSystem.main;
+        sparkMain.startSpeed = 5f;
+        sparkMain.stopAction = ParticleSystemStopAction.None; // 지우는 일은 루트가 한다
+
+        AddGroundRing(root, ring, radius, lifetime: 0.3f, color: new Color(1f, 0.95f, 0.55f));
+        return root;
+    }
+
+    // 메테오: 10m 위에서 1초 동안 떨어지는 불덩이, 땅에 닿는 순간(1초) 터지는 불꽃과 큰 고리.
+    // 피해도 1초 뒤(스킬의 HitTime)에 들어가 터지는 모습과 맞는다.
+    private static GameObject BuildMeteor(Material glow, Material ring)
+    {
+        SkillDefinition skill = Skill("Skill_Meteor");
+        float impact = skill.HitTime;
+        var root = NewRoot("FX_Meteor");
+        var rock = AddSystem(root, glow, count: 1, lifetime: impact, size: 2.2f, color: new Color(1f, 0.55f, 0.2f));
+        var shape = rock.shape;
+        shape.shapeType = ParticleSystemShapeType.Sphere;
+        shape.radius = 0.01f;
+        shape.position = new Vector3(0f, 10f, 0f); // 10m 위에서 시작해 impact초 뒤 땅에 닿는다
+        var velocity = rock.velocityOverLifetime;
+        velocity.enabled = true;
+        velocity.space = ParticleSystemSimulationSpace.World;
+        velocity.y = new ParticleSystem.MinMaxCurve(-10f / impact);
+        // 떨어지는 동안은 투명해지지 않게 한다 (기본 설정은 끝으로 갈수록 투명)
+        var fade = rock.colorOverLifetime;
+        fade.enabled = false;
+
+        var burst = new GameObject("Explosion");
+        burst.transform.SetParent(root.transform, false);
+        var burstSystem = AddSystem(burst, glow, count: 40, lifetime: 0.6f, size: 0.7f, color: new Color(1f, 0.5f, 0.15f));
+        var burstMain = burstSystem.main;
+        burstMain.startSpeed = 9f;
+        burstMain.startDelay = impact;
+        burstMain.stopAction = ParticleSystemStopAction.None;
+
+        AddGroundRing(root, ring, skill.Radius, lifetime: 0.6f, color: new Color(1f, 0.45f, 0.1f), delay: impact);
+        return root;
+    }
+
     private static Scene scene;
 
     private static GameObject NewRoot(string name)
@@ -154,7 +257,8 @@ public static class SkillEffectBuilder
     }
 
     // 바닥에 눕힌 고리 하나. 작게 시작해 스킬 반경까지 퍼진다. 고리가 범위를 보여 준다.
-    private static void AddGroundRing(GameObject root, Material ring, float radius, float lifetime, Color color)
+    // delay: 이만큼 기다렸다 나타난다 (메테오처럼 떨어진 뒤 퍼지는 고리).
+    private static void AddGroundRing(GameObject root, Material ring, float radius, float lifetime, Color color, float delay = 0f)
     {
         var child = new GameObject("Ring");
         child.transform.SetParent(root.transform, false);
@@ -165,6 +269,7 @@ public static class SkillEffectBuilder
         var main = system.main;
         main.stopAction = ParticleSystemStopAction.None; // 지우는 일은 루트가 한다
         main.simulationSpace = ParticleSystemSimulationSpace.Local;
+        main.startDelay = delay;
 
         var grow = system.sizeOverLifetime;
         grow.enabled = true;

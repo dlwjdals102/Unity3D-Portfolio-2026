@@ -56,6 +56,12 @@ public class Unit : MonoBehaviour
     public float AttackDamageBonus { get; set; }
     public float AttackIntervalScale { get; set; } = 1f;
 
+    // 플레이어 강화(생명력 패시브)로 바뀌는 체력 값. 적과 Battle 씬 유닛은 0이라 데이터 값 그대로다.
+    // 초당 회복은 플레이어 분기(UpdatePlayer)에서만 적용한다.
+    public float MaxHpBonus { get; set; }
+    public float HpRegenPerSecond { get; set; }
+    public float MaxHp => def.MaxHp + MaxHpBonus;
+
     private float AttackDamage => def.AttackDamage + AttackDamageBonus;
     private float AttackInterval => def.AttackDuration * AttackIntervalScale;
 
@@ -199,7 +205,7 @@ public class Unit : MonoBehaviour
     {
         if (IsDead) return;
 
-        hp = Mathf.Min(hp + amount, def.MaxHp);
+        hp = Mathf.Min(hp + amount, MaxHp);
     }
 
     // 스킬을 쓸 조건이 맞으면 시작한다. 범위 판정은 기본 공격처럼 공간 격자로 한다 (experiments/04).
@@ -253,28 +259,38 @@ public class Unit : MonoBehaviour
         foreach (Unit other in Nearby)
         {
             if (!IsSkillTarget(skill, other, center)) continue;
-            if (skill.AreaAffects == SkillDefinition.Affects.Enemies || other.hp < other.def.MaxHp) return true;
+            if (skill.AreaAffects == SkillDefinition.Affects.Enemies || other.hp < other.MaxHp) return true;
         }
         return false;
     }
 
-    // 범위 안의 모든 대상에게 효과를 준다. 이펙트는 효과가 들어가는 순간 범위의 중심에 만든다.
+    // 적 AI의 스킬: 효과 시점에 범위 안의 모든 대상에게 효과를 주고, 범위의 중심에 이펙트를 만든다.
     private void ApplySkill(SkillDefinition skill)
     {
+        HitArea(skill, skillCenter);
+        SpawnSkillEffect(skill, skillCenter);
+    }
+
+    // 범위 안의 모든 대상에게 피해를 주거나 회복시킨다.
+    private void HitArea(SkillDefinition skill, Vector3 center)
+    {
         using var marker = SkillMarker.Auto();
-        UnitGrid.Grid.Query(skillCenter, skill.Radius + UnitGrid.MoveMargin, Nearby);
+        UnitGrid.Grid.Query(center, skill.Radius + UnitGrid.MoveMargin, Nearby);
         foreach (Unit other in Nearby)
         {
-            if (!IsSkillTarget(skill, other, skillCenter)) continue;
+            if (!IsSkillTarget(skill, other, center)) continue;
 
             if (skill.AreaAffects == SkillDefinition.Affects.Enemies)
                 other.TakeDamage(skill.Amount);
             else
                 other.Heal(skill.Amount);
         }
+    }
 
+    private static void SpawnSkillEffect(SkillDefinition skill, Vector3 center)
+    {
         if (skill.EffectPrefab != null)
-            Instantiate(skill.EffectPrefab, new Vector3(skillCenter.x, 0f, skillCenter.z), Quaternion.identity);
+            Instantiate(skill.EffectPrefab, new Vector3(center.x, 0f, center.z), Quaternion.identity);
     }
 
     // 살아 있고, 효과를 받을 진영이고, 반경 안에 있는가. 격자는 칸 단위로 넉넉하게 돌려주므로 거리를 다시 잰다.
@@ -365,6 +381,9 @@ public class Unit : MonoBehaviour
     // 메이지의 공격 클립은 반복하지 않아, 상태를 '공격'으로 두기만 하면 첫 발 뒤로는 마지막 자세에 멈춰 있었다.
     private void UpdatePlayer()
     {
+        UpdatePendingHits();
+        if (HpRegenPerSecond > 0f) Heal(HpRegenPerSecond * Time.deltaTime);
+
         // 쏠 준비가 된 뒤 사거리 안에 적이 없으면 기다렸다가, 들어오는 즉시 쏜다.
         attackTimer = Mathf.Min(attackTimer + Time.deltaTime, AttackInterval);
         bool fired = false;
@@ -400,18 +419,51 @@ public class Unit : MonoBehaviour
         steering = false; // 다음 프레임에 Steer가 다시 알려 준다
     }
 
-    // 플레이어가 버튼으로 쓰는 스킬. 효과(범위 판정, 피해나 회복, 이펙트)는 누르는 순간 바로 들어간다.
+    // 플레이어 스킬. 이펙트는 쓰는 순간 만들고, 피해나 회복은 효과 시점(HitTime)에 준다.
+    // 효과 시점이 0이면 바로 들어간다. 메테오처럼 떨어지는 모습을 먼저 보여 주는 스킬은 그만큼 기다렸다 들어간다.
     // 쿨다운과 범위 중심은 부르는 쪽(PlayerSkills)이 정한다. 서 있으면 스킬 동작을 그 길이만큼 보여 준다.
     public void CastSkill(SkillDefinition skill, Vector3 center)
     {
         if (IsDead) return;
 
-        skillCenter = center;
-        ApplySkill(skill);
+        SpawnSkillEffect(skill, center);
+        if (skill.HitTime <= 0f)
+            HitArea(skill, center);
+        else
+            (pendingHits ??= new List<PendingHit>()).Add(new PendingHit { skill = skill, center = center, timeLeft = skill.HitTime });
+
         if (!steering)
         {
-            if (skill.AreaCenter == SkillDefinition.Center.Target) FaceToward(center);
+            if (skill.AreaCenter != SkillDefinition.Center.Self) FaceToward(center);
             PlayAction(UnitState.Skill, skill.Duration);
+        }
+    }
+
+    // 효과 시점을 기다리는 플레이어 스킬. 여러 스킬이 겹쳐 기다릴 수 있어 목록으로 둔다.
+    private struct PendingHit
+    {
+        public SkillDefinition skill;
+        public Vector3 center;
+        public float timeLeft;
+    }
+
+    // 플레이어만 쓰므로 처음 쓸 때 만든다. 계속 생기는 적 유닛마다 빈 목록을 할당하지 않기 위해서다.
+    private List<PendingHit> pendingHits;
+
+    private void UpdatePendingHits()
+    {
+        if (pendingHits == null) return;
+        for (int i = pendingHits.Count - 1; i >= 0; i--)
+        {
+            PendingHit hit = pendingHits[i];
+            hit.timeLeft -= Time.deltaTime;
+            if (hit.timeLeft > 0f)
+            {
+                pendingHits[i] = hit;
+                continue;
+            }
+            HitArea(hit.skill, hit.center);
+            pendingHits.RemoveAt(i);
         }
     }
 

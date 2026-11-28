@@ -9,6 +9,9 @@ public class PlayerSkills : MonoBehaviour
     // 화살비처럼 적을 중심으로 쓰는 스킬이 적을 찾는 최대 거리. 화면 세로 반폭(약 12m)과 비슷하게 두어 화면 밖에는 떨어뜨리지 않는다.
     private const float TargetSearchRange = 12f;
 
+    // 메테오처럼 적이 가장 많이 모인 곳에 쓰는 스킬이 찾는 범위. 화면 안쪽(가로 반폭 약 25m, 세로 반폭 약 12m)에 떨어지게 한다.
+    private const float DensestSearchRange = 14f;
+
     // 조건(범위 안의 적, 잃은 체력)이 맞지 않으면 이만큼 뒤에 다시 본다. 매 프레임 격자를 검색하지 않게 한다 (적 AI와 같은 값).
     private const float RetryInterval = 0.5f;
 
@@ -83,9 +86,14 @@ public class PlayerSkills : MonoBehaviour
             center = nearest.transform.position;
             if ((center - unit.transform.position).sqrMagnitude > TargetSearchRange * TargetSearchRange) return false;
         }
+        else if (skill.AreaCenter == SkillDefinition.Center.Densest)
+        {
+            // 공간 격자에서 둘레 3 × 3칸(6m × 6m)에 적이 가장 많은 곳 (experiments/04의 격자를 범위 판정 밖에서도 쓴다)
+            if (!UnitGrid.Grid.TryFindDensestEnemyArea(center, DensestSearchRange, unit.Team, out center)) return false;
+        }
         else if (skill.AreaAffects == SkillDefinition.Affects.Allies)
         {
-            if (unit.Definition.MaxHp - unit.Hp < skill.Amount) return false;
+            if (unit.MaxHp - unit.Hp < skill.Amount) return false;
         }
         else if (!unit.HasSkillTarget(skill, center))
         {

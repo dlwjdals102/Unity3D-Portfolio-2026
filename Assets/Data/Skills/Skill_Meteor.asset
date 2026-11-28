@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 62cedd0583b46594baededf7c70bc1d5, type: 3}
+  m_Name: Skill_Meteor
+  m_EditorClassIdentifier: Assembly-CSharp::SkillDefinition
+  <AreaCenter>k__BackingField: 2
+  <AreaAffects>k__BackingField: 0
+  <Radius>k__BackingField: 5
+  <Amount>k__BackingField: 80
+  <Cooldown>k__BackingField: 20
+  <Duration>k__BackingField: 1.5
+  <HitTime>k__BackingField: 1
+  <EffectPrefab>k__BackingField: {fileID: 865714814961066169, guid: fb2ded22228fbb648a23e24a494e38ce, type: 3}

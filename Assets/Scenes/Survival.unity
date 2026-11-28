@@ -377,7 +377,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.35, g: 0.9, b: 0.45, a: 0.85}
+  m_Color: {r: 1, g: 0.45, b: 0.15, a: 0.85}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -1462,7 +1462,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 0.55, b: 0.2, a: 0.85}
+  m_Color: {r: 0.5, g: 0.85, b: 1, a: 0.85}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -2105,9 +2105,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerSkills
   player: {fileID: 1070828108}
   slots:
-  - {fileID: 11400000, guid: f644f5d90c1b43f41a6b8d84c22b17c8, type: 2}
-  - {fileID: 11400000, guid: 6c6d9dff6eed6af45996978daf57b91d, type: 2}
-  - {fileID: 11400000, guid: 1d4a257839387874ca301e62667e723a, type: 2}
+  - {fileID: 11400000, guid: 43d338254fdf88447ad65bfeb2a1511f, type: 2}
+  - {fileID: 11400000, guid: 147eff548e809c14386db18856bdb566, type: 2}
+  - {fileID: 11400000, guid: fb750f389230dd84ebccf205773c362d, type: 2}
 --- !u!114 &1070828110
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2140,18 +2140,18 @@ MonoBehaviour:
   attackDamagePerLevel: 3
   attackIntervalScalePerLevel: 0.9
   skillTracks:
-  - displayName: "\uD68C\uC804\uBCA0\uAE30"
-    amountPerLevel: 10
-    radiusPerLevel: 0.3
-    cooldownPerLevel: 0.5
-  - displayName: "\uD654\uC0B4\uBE44"
+  - displayName: "\uC11C\uB9AC \uD3ED\uBC1C"
     amountPerLevel: 8
     radiusPerLevel: 0.3
-    cooldownPerLevel: 0.6
-  - displayName: "\uCE58\uC720"
-    amountPerLevel: 10
-    radiusPerLevel: 0
-    cooldownPerLevel: 1
+    cooldownPerLevel: 0.4
+  - displayName: "\uB099\uB8B0"
+    amountPerLevel: 8
+    radiusPerLevel: 0.3
+    cooldownPerLevel: 0.5
+  - displayName: "\uBA54\uD14C\uC624"
+    amountPerLevel: 25
+    radiusPerLevel: 0.5
+    cooldownPerLevel: 1.5
 --- !u!1 &1084141861
 GameObject:
   m_ObjectHideFlags: 0
@@ -3138,7 +3138,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 0.85, b: 0.3, a: 0.85}
+  m_Color: {r: 1, g: 0.9, b: 0.35, a: 0.85}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
