@@ -22,6 +22,9 @@ public class LevelUpScreen : MonoBehaviour
     private List<PlayerUpgrades.Choice> shown;
     private int pending; // 아직 고르지 않은 레벨업 수
 
+    // 선택 화면이 열려 있는가. 스테이지 결과 화면은 이것이 닫힌 뒤에 뜬다.
+    public bool IsOpen => choicePanel.activeSelf;
+
     private void Awake()
     {
         for (int i = 0; i < choiceButtons.Length; i++)

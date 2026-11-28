@@ -8,6 +8,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Battle.unity
     guid: be0b4e3f50f5ed348817ae0285c3f449
+  - enabled: 1
+    path: Assets/Scenes/Survival.unity
+    guid: 6677c2c37d57e084ab101ad970ca3c83
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

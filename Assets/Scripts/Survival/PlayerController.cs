@@ -20,6 +20,7 @@ public class PlayerController : MonoBehaviour
         unit = gameObject.AddComponent<Unit>();
         unit.Init(definition, Team.Ally);
         unit.ControlledByPlayer = true;
+        unit.DestroyOnDeath = false; // 쓰러진 모습으로 남고, 이 오브젝트의 레벨과 스킬 컴포넌트도 남는다
     }
 
     // 액션 에셋의 동작은 켜야 값이 들어온다. 이 오브젝트가 꺼지면 같이 끈다.

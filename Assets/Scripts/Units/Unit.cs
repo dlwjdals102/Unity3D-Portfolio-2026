@@ -51,6 +51,10 @@ public class Unit : MonoBehaviour
     // 비워 두면(Battle 씬) 지금처럼 공간 격자에서 가장 가까운 적을 찾는다.
     public Unit FixedTarget { get; set; }
 
+    // 쓰러진 뒤 CorpseSeconds가 지나면 오브젝트를 지우는가. 적과 Battle 씬 유닛은 기본값(true)이라 지금처럼 지운다.
+    // 서바이벌의 플레이어는 같은 오브젝트에 레벨, 스킬 같은 컴포넌트가 붙어 있고 결과 화면이 그 값을 읽으므로 남긴다.
+    public bool DestroyOnDeath { get; set; } = true;
+
     // 플레이어 강화(서바이벌 레벨업)로 바뀌는 기본 공격 값. 데이터(UnitDefinition)는 그대로 두고 여기에 더하거나 곱한다.
     // 적과 Battle 씬 유닛은 기본값(0, 1)이라 데이터 값 그대로 공격한다.
     public float AttackDamageBonus { get; set; }
@@ -539,7 +543,7 @@ public class Unit : MonoBehaviour
     {
         Alive.Remove(this);
         SetState(UnitState.Dead);
-        Destroy(gameObject, CorpseSeconds); // 기준 버전이라 풀링하지 않는다
+        if (DestroyOnDeath) Destroy(gameObject, CorpseSeconds); // 기준 버전이라 풀링하지 않는다
         Died?.Invoke(this);
     }
 
