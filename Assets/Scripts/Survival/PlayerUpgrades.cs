@@ -13,8 +13,9 @@ public class PlayerUpgrades : MonoBehaviour
     {
         public Kind kind;
         public int slot;          // 스킬이면 PlayerSkills의 슬롯 번호
-        public string title;      // 예: "회전베기 얻기", "기본 공격 3레벨"
-        public string description;
+        public string title;      // 예: "서리 폭발", "기본 공격"
+        public string tag;        // 예: "새 스킬", "2 → 3레벨"
+        public string description; // 지금 값과 다음 값. 여러 줄이다
     }
 
     [System.Serializable]
@@ -62,16 +63,18 @@ public class PlayerUpgrades : MonoBehaviour
             candidates.Add(new Choice
             {
                 kind = Kind.Attack,
-                title = $"기본 공격 {attackLevel + 1}레벨",
-                description = $"피해 +{attackDamagePerLevel}, 공격 간격 -{(1f - attackIntervalScalePerLevel) * 100f:0}%",
+                title = "기본 공격",
+                tag = LevelTag(attackLevel),
+                description = AttackDescription(),
             });
 
         if (vitalityLevel < maxLevel)
             candidates.Add(new Choice
             {
                 kind = Kind.Vitality,
-                title = $"생명력 {vitalityLevel + 1}레벨",
-                description = $"최대 체력 +{maxHpPerLevel:0}, 초당 회복 +{regenPerLevel:0.#}",
+                title = "생명력",
+                tag = LevelTag(vitalityLevel),
+                description = VitalityDescription(),
             });
 
         for (int i = 0; i < skillTracks.Length; i++)
@@ -79,12 +82,12 @@ public class PlayerUpgrades : MonoBehaviour
             SkillTrack track = skillTracks[i];
             if (skillLevels[i] == 0)
             {
-                SkillDefinition skill = skills.BaseSkill(i);
                 candidates.Add(new Choice
                 {
                     kind = Kind.SkillUnlock, slot = i,
-                    title = $"{track.displayName} 얻기",
-                    description = $"수치 {skill.Amount:0}, 반경 {skill.Radius:0.#}m, 쿨다운 {skill.Cooldown:0.#}초",
+                    title = track.displayName,
+                    tag = "새 스킬",
+                    description = UnlockDescription(skills.BaseSkill(i)),
                 });
             }
             else if (skillLevels[i] < maxLevel)
@@ -92,8 +95,9 @@ public class PlayerUpgrades : MonoBehaviour
                 candidates.Add(new Choice
                 {
                     kind = Kind.SkillUpgrade, slot = i,
-                    title = $"{track.displayName} {skillLevels[i] + 1}레벨",
-                    description = UpgradeDescription(track),
+                    title = track.displayName,
+                    tag = LevelTag(skillLevels[i]),
+                    description = UpgradeDescription(skills.CurrentSkill(i), track),
                 });
             }
         }
@@ -108,14 +112,45 @@ public class PlayerUpgrades : MonoBehaviour
         return new List<Choice>(candidates);
     }
 
-    // 레벨마다 늘어나는 항목만 적는다 (치유처럼 반경이 늘지 않으면 "반경 +0m"를 빼려고).
-    private static string UpgradeDescription(SkillTrack track)
+    private static string LevelTag(int level) => $"{level} → {level + 1}레벨";
+
+    private string AttackDescription()
     {
-        var parts = new List<string>(3);
-        if (track.amountPerLevel != 0f) parts.Add($"수치 +{track.amountPerLevel:0}");
-        if (track.radiusPerLevel != 0f) parts.Add($"반경 +{track.radiusPerLevel:0.#}m");
-        if (track.cooldownPerLevel != 0f) parts.Add($"쿨다운 -{track.cooldownPerLevel:0.#}초");
-        return string.Join(", ", parts);
+        Unit unit = player.Unit;
+        float damage = unit.Definition.AttackDamage + unit.AttackDamageBonus;
+        float interval = unit.Definition.AttackDuration * unit.AttackIntervalScale;
+        return $"피해 {damage:0} → {damage + attackDamagePerLevel:0}\n" +
+               $"공격 간격 {interval:0.00} → {interval * attackIntervalScalePerLevel:0.00}초";
+    }
+
+    private string VitalityDescription()
+    {
+        Unit unit = player.Unit;
+        return $"최대 체력 {unit.MaxHp:0} → {unit.MaxHp + maxHpPerLevel:0}\n" +
+               $"초당 회복 {unit.HpRegenPerSecond:0.#} → {unit.HpRegenPerSecond + regenPerLevel:0.#}";
+    }
+
+    private static string UnlockDescription(SkillDefinition skill)
+    {
+        string where;
+        switch (skill.AreaCenter)
+        {
+            case SkillDefinition.Center.Target: where = "가장 가까운 적 둘레"; break;
+            case SkillDefinition.Center.Densest: where = "적이 가장 많은 곳"; break;
+            default: where = "내 둘레"; break;
+        }
+        return $"{where} {skill.Radius:0.#}m\n피해 {skill.Amount:0}\n쿨다운 {skill.Cooldown:0.#}초";
+    }
+
+    // 레벨마다 늘어나는 항목만 적는다 (반경이 늘지 않는 스킬이면 반경 줄을 뺀다).
+    private static string UpgradeDescription(SkillDefinition now, SkillTrack track)
+    {
+        var lines = new List<string>(3);
+        if (track.amountPerLevel != 0f) lines.Add($"피해 {now.Amount:0} → {now.Amount + track.amountPerLevel:0}");
+        if (track.radiusPerLevel != 0f) lines.Add($"반경 {now.Radius:0.#} → {now.Radius + track.radiusPerLevel:0.#}m");
+        if (track.cooldownPerLevel != 0f)
+            lines.Add($"쿨다운 {now.Cooldown:0.#} → {Mathf.Max(SkillDefinition.MinCooldown, now.Cooldown - track.cooldownPerLevel):0.#}초");
+        return string.Join("\n", lines);
     }
 
     public void Apply(Choice choice)

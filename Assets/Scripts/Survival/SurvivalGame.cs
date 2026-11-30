@@ -16,6 +16,8 @@ public class SurvivalGame : MonoBehaviour
     public int Stage { get; private set; }            // 0부터 센다. 화면에는 1을 더해 보인다
     public int StageCount => stageSeconds.Length;
     public float RemainingSeconds { get; private set; }
+    public float SurvivedSeconds { get; private set; } // 한 판 동안 버틴 시간 (결과 화면용)
+    public int Kills { get; private set; }             // 한 판 동안 쓰러뜨린 적
 
     public event System.Action<Phase> PhaseChanged;
 
@@ -49,6 +51,7 @@ public class SurvivalGame : MonoBehaviour
         if (CurrentPhase != Phase.Playing) return;
 
         // 레벨업 화면이 멈춘 동안(Time.timeScale = 0)에는 시간이 줄지 않는다.
+        SurvivedSeconds += Time.deltaTime;
         RemainingSeconds -= Time.deltaTime;
         if (RemainingSeconds > 0f) return;
 
@@ -60,7 +63,10 @@ public class SurvivalGame : MonoBehaviour
 
     private void OnUnitDied(Unit dead)
     {
-        if (dead != player.Unit || CurrentPhase != Phase.Playing) return;
+        if (CurrentPhase != Phase.Playing) return;
+        if (dead.Team == Team.Enemy) Kills++;
+        if (dead != player.Unit) return;
+
         spawner.Spawning = false; // 남은 적은 그대로 둔다. 쓰러진 플레이어 곁에 서 있는다
         SetPhase(Phase.Lost);
     }

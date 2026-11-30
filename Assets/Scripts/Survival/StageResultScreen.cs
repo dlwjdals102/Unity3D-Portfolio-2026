@@ -6,21 +6,31 @@ using UnityEngine.UI;
 // 스테이지가 끝났을 때의 화면. 클리어면 '다음 스테이지', 승리와 패배면 '다시 하기' 버튼 하나를 보인다.
 // 보이는 동안 게임을 멈춘다 (레벨업 화면처럼 Time.timeScale = 0).
 // 레벨업 화면이 열려 있으면 다 고른 뒤에 띄운다. 패배는 쓰러지는 모습을 잠깐 보여 준 뒤 띄운다.
-// 정식 UI(SCOPE 8번)를 만들기 전의 최소 화면이다.
 public class StageResultScreen : MonoBehaviour
 {
     // 쓰러지는 동작이 끝날 즈음. 게임 시간이 아니라 실제 시간으로 잰다
     private const float LostDelay = 1.5f;
+
+    private static readonly Color ClearedColor = new Color(0.45f, 0.9f, 0.35f);
+    private static readonly Color WonColor = new Color(1f, 0.82f, 0.25f);
+    private static readonly Color LostColor = new Color(0.9f, 0.35f, 0.3f);
 
     [SerializeField] private SurvivalGame game;
     [SerializeField] private PlayerLevel level;
     [SerializeField] private LevelUpScreen levelUp;
 
     [SerializeField] private GameObject panel;
+    [Tooltip("상자 위쪽의 색 띠")]
+    [SerializeField] private Image accent;
     [SerializeField] private TMP_Text titleText;
-    [SerializeField] private TMP_Text infoText;
     [SerializeField] private Button button;
     [SerializeField] private TMP_Text buttonText;
+
+    [Header("기록 (오른쪽 값)")]
+    [SerializeField] private TMP_Text stageValue;
+    [SerializeField] private TMP_Text levelValue;
+    [SerializeField] private TMP_Text killsValue;
+    [SerializeField] private TMP_Text timeValue;
 
     private bool waiting;     // 띄울 결과가 있는데 아직 띄우지 않았다
     private float showAt;     // 띄울 수 있는 가장 이른 실제 시간
@@ -50,27 +60,34 @@ public class StageResultScreen : MonoBehaviour
 
     private void Show()
     {
-        int stage = game.Stage + 1;
         switch (game.CurrentPhase)
         {
             case SurvivalGame.Phase.StageCleared:
-                titleText.text = $"스테이지 {stage} 클리어";
-                infoText.text = $"레벨 {level.Level}";
-                buttonText.text = "다음 스테이지";
+                SetHeader($"스테이지 {game.Stage + 1} 클리어", ClearedColor, "다음 스테이지");
                 break;
             case SurvivalGame.Phase.Won:
-                titleText.text = "승리";
-                infoText.text = $"스테이지 {game.StageCount}개를 모두 버텼다\n레벨 {level.Level}";
-                buttonText.text = "다시 하기";
+                SetHeader("승리", WonColor, "다시 하기");
                 break;
             case SurvivalGame.Phase.Lost:
-                titleText.text = "패배";
-                infoText.text = $"스테이지 {stage}에서 쓰러졌다\n레벨 {level.Level}";
-                buttonText.text = "다시 하기";
+                SetHeader("패배", LostColor, "다시 하기");
                 break;
         }
+
+        int seconds = Mathf.FloorToInt(game.SurvivedSeconds);
+        stageValue.text = $"{game.Stage + 1} / {game.StageCount}";
+        levelValue.text = level.Level.ToString();
+        killsValue.text = game.Kills.ToString();
+        timeValue.text = $"{seconds / 60}분 {seconds % 60}초";
+
         panel.SetActive(true);
         Time.timeScale = 0f;
+    }
+
+    private void SetHeader(string title, Color color, string buttonLabel)
+    {
+        titleText.text = title;
+        accent.color = color;
+        buttonText.text = buttonLabel;
     }
 
     private void OnButton()

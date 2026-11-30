@@ -25,6 +25,7 @@ public class PlayerSkills : MonoBehaviour
 
     public int SlotCount => slots.Length;
     public SkillDefinition BaseSkill(int slot) => slots[slot];
+    public SkillDefinition CurrentSkill(int slot) => current[slot]; // 강화된 값. 잠겨 있으면 null
     public bool IsUnlocked(int slot) => current[slot] != null;
 
     // 화면 표시용. 1이면 쓸 수 없고(잠김, 방금 씀) 0이면 쓸 수 있다.
