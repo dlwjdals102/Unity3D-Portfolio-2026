@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// 스테이지가 끝났을 때의 화면. 클리어면 '다음 스테이지', 승리와 패배면 '다시 하기' 버튼 하나를 보인다.
+// 스테이지가 끝났을 때의 화면. 클리어면 '다음 스테이지', 승리와 패배면 '다시 하기' 버튼을 보이고, 그 아래에 '게임 종료'를 둔다.
 // 보이는 동안 게임을 멈춘다 (레벨업 화면처럼 Time.timeScale = 0).
 // 레벨업 화면이 열려 있으면 다 고른 뒤에 띄운다. 패배는 쓰러지는 모습을 잠깐 보여 준 뒤 띄운다.
 public class StageResultScreen : MonoBehaviour
@@ -25,6 +25,7 @@ public class StageResultScreen : MonoBehaviour
     [SerializeField] private TMP_Text titleText;
     [SerializeField] private Button button;
     [SerializeField] private TMP_Text buttonText;
+    [SerializeField] private Button quitButton;
 
     [Header("기록 (오른쪽 값)")]
     [SerializeField] private TMP_Text stageValue;
@@ -38,6 +39,7 @@ public class StageResultScreen : MonoBehaviour
     private void Awake()
     {
         button.onClick.AddListener(OnButton);
+        quitButton.onClick.AddListener(Application.Quit); // 에디터에서는 아무 일도 하지 않는다
         panel.SetActive(false);
     }
 
