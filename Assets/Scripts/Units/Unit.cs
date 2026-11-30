@@ -291,10 +291,10 @@ public class Unit : MonoBehaviour
         }
     }
 
-    private static void SpawnSkillEffect(SkillDefinition skill, Vector3 center)
+    private static GameObject SpawnSkillEffect(SkillDefinition skill, Vector3 center)
     {
-        if (skill.EffectPrefab != null)
-            Instantiate(skill.EffectPrefab, new Vector3(center.x, 0f, center.z), Quaternion.identity);
+        if (skill.EffectPrefab == null) return null;
+        return Instantiate(skill.EffectPrefab, new Vector3(center.x, 0f, center.z), Quaternion.identity);
     }
 
     // 살아 있고, 효과를 받을 진영이고, 반경 안에 있는가. 격자는 칸 단위로 넉넉하게 돌려주므로 거리를 다시 잰다.
@@ -430,7 +430,10 @@ public class Unit : MonoBehaviour
     {
         if (IsDead) return;
 
-        SpawnSkillEffect(skill, center);
+        // 레벨업으로 커진 반경에 고리를 맞춘다. 적 AI의 스킬은 반경이 바뀌지 않아 하지 않는다.
+        GameObject effect = SpawnSkillEffect(skill, center);
+        if (effect != null && effect.TryGetComponent(out SkillEffectRange range)) range.Fit(skill.Radius);
+
         if (skill.HitTime <= 0f)
             HitArea(skill, center);
         else

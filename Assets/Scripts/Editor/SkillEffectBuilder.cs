@@ -44,13 +44,13 @@ public static class SkillEffectBuilder
     }
 
     // 서바이벌 플레이어(메이지)의 스킬 이펙트. 실험 12 이펙트는 Battle 벤치마크의 적이 쓰므로 다시 만들지 않도록 메뉴를 나눴다.
-    // 머티리얼도 새로 고치지 않고 이미 있는 것을 쓴다.
+    // 머티리얼도 실험 12와 나눈다. 텍스처만 같고, 깊이 검사를 꺼서 적 위에 그린다 (experiments/13).
     [MenuItem("Tools/FX/Build Mage Skill Effects")]
     public static void BuildMage()
     {
-        Material glow = AssetDatabase.LoadAssetAtPath<Material>($"{MaterialFolder}/FX_Glow.mat");
-        Material ring = AssetDatabase.LoadAssetAtPath<Material>($"{MaterialFolder}/FX_Ring.mat");
-        Material streak = AssetDatabase.LoadAssetAtPath<Material>($"{MaterialFolder}/FX_Streak.mat");
+        Material glow = CreateOrUpdateOnTopMaterial("FX_Glow");
+        Material ring = CreateOrUpdateOnTopMaterial("FX_Ring");
+        Material streak = CreateOrUpdateOnTopMaterial("FX_Streak");
 
         scene = EditorSceneManager.NewPreviewScene();
         try
@@ -79,7 +79,7 @@ public static class SkillEffectBuilder
         var main = shards.main;
         main.startSpeed = 7f;
 
-        AddGroundRing(root, ring, radius, lifetime: 0.45f, color: new Color(0.5f, 0.85f, 1f));
+        AddRange(root, AddGroundRing(root, ring, radius, lifetime: 0.45f, color: new Color(0.5f, 0.85f, 1f)), radius);
         return root;
     }
 
@@ -109,8 +109,9 @@ public static class SkillEffectBuilder
         var sparkMain = sparkSystem.main;
         sparkMain.startSpeed = 5f;
         sparkMain.stopAction = ParticleSystemStopAction.None; // 지우는 일은 루트가 한다
+        EmitInAllDirections(sparkSystem);
 
-        AddGroundRing(root, ring, radius, lifetime: 0.3f, color: new Color(1f, 0.95f, 0.55f));
+        AddRange(root, AddGroundRing(root, ring, radius, lifetime: 0.3f, color: new Color(1f, 0.95f, 0.55f)), radius);
         return root;
     }
 
@@ -141,9 +142,55 @@ public static class SkillEffectBuilder
         burstMain.startSpeed = 9f;
         burstMain.startDelay = impact;
         burstMain.stopAction = ParticleSystemStopAction.None;
+        EmitInAllDirections(burstSystem);
 
-        AddGroundRing(root, ring, skill.Radius, lifetime: 0.6f, color: new Color(1f, 0.45f, 0.1f), delay: impact);
+        AddRange(root, AddGroundRing(root, ring, skill.Radius, lifetime: 0.6f, color: new Color(1f, 0.45f, 0.1f), delay: impact), skill.Radius);
         return root;
+    }
+
+    // 파티클의 Shape 모듈은 기본으로 켜져 있고 '반경 1m 원뿔'이다. 그대로 두면 고리가 중심에서 최대 1m 벗어난다 (experiments/13).
+    // 실험 12의 이펙트(BuildAll)는 벤치마크라 그 상태로 두고, 메이지 이펙트에서만 부른다.
+    private static void EmitFromCenter(ParticleSystem system)
+    {
+        var shape = system.shape;
+        shape.enabled = false;
+    }
+
+    // 고리를 중심에 놓고 범위를 또렷하게 보이게 하며, 강화된 반경에 맞춰 키울 수 있게 루트에 SkillEffectRange를 붙인다.
+    private static void AddRange(GameObject root, ParticleSystem ring, float radius)
+    {
+        EmitFromCenter(ring);
+        GrowFastAndHold(ring);
+
+        var range = new SerializedObject(root.AddComponent<SkillEffectRange>());
+        range.FindProperty("ring").objectReferenceValue = ring.transform;
+        range.FindProperty("builtRadius").floatValue = radius;
+        range.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    // 수명의 30%에 실제 반경까지 커지고, 50%까지 또렷하게 머문 뒤 흐려진다.
+    // 기본(AddGroundRing)은 끝까지 커지며 처음부터 흐려져, 가장 잘 보일 때의 고리가 실제 범위보다 작았다 (experiments/13).
+    private static void GrowFastAndHold(ParticleSystem ring)
+    {
+        var grow = ring.sizeOverLifetime;
+        grow.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(
+            new Keyframe(0f, 0.3f, 4f, 4f), new Keyframe(0.3f, 1f, 0f, 0f), new Keyframe(1f, 1f, 0f, 0f)));
+
+        var fade = ring.colorOverLifetime;
+        var gradient = new Gradient();
+        gradient.SetKeys(
+            new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+            new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(1f, 0.5f), new GradientAlphaKey(0f, 1f) });
+        fade.color = gradient;
+    }
+
+    // 땅에서 사방과 위로 튄다. 구가 아니라 반구인 것은 땅 아래로 튀는 입자를 만들지 않기 위해서다.
+    private static void EmitInAllDirections(ParticleSystem system)
+    {
+        var shape = system.shape;
+        shape.shapeType = ParticleSystemShapeType.Hemisphere;
+        shape.radius = 0.3f;
+        shape.rotation = new Vector3(-90f, 0f, 0f); // 반구의 앞(+z)을 위로 세운다
     }
 
     private static Scene scene;
@@ -258,7 +305,7 @@ public static class SkillEffectBuilder
 
     // 바닥에 눕힌 고리 하나. 작게 시작해 스킬 반경까지 퍼진다. 고리가 범위를 보여 준다.
     // delay: 이만큼 기다렸다 나타난다 (메테오처럼 떨어진 뒤 퍼지는 고리).
-    private static void AddGroundRing(GameObject root, Material ring, float radius, float lifetime, Color color, float delay = 0f)
+    private static ParticleSystem AddGroundRing(GameObject root, Material ring, float radius, float lifetime, Color color, float delay = 0f)
     {
         var child = new GameObject("Ring");
         child.transform.SetParent(root.transform, false);
@@ -277,6 +324,7 @@ public static class SkillEffectBuilder
 
         // 카메라를 보지 않고 오브젝트의 방향(눕힌 방향)을 따른다
         child.GetComponent<ParticleSystemRenderer>().alignment = ParticleSystemRenderSpace.Local;
+        return system;
     }
 
     // URP 파티클 셰이더, 더하기 혼합(Additive). 빛나는 이펙트에 흔히 쓰고, 그리는 순서와 상관없이 같은 결과가 나온다.
@@ -302,6 +350,22 @@ public static class SkillEffectBuilder
         material.SetFloat("_Blend", 2f);   // Additive
         material.SetFloat("_Cull", 0f);    // 양면. 바닥에 눕힌 고리를 어느 쪽에서 봐도 보이게
         BaseShaderGUI.SetMaterialKeywords(material);
+        EditorUtility.SetDirty(material);
+        return material;
+    }
+
+    // 같은 텍스처를 쓰되 적 위에 그리는 머티리얼. 이름 뒤에 _OnTop을 붙인다. 텍스처 불러오기 설정은 건드리지 않는다.
+    private static Material CreateOrUpdateOnTopMaterial(string textureName)
+    {
+        string path = $"{MaterialFolder}/{textureName}_OnTop.mat";
+        var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+        if (material == null)
+        {
+            material = new Material(Shader.Find("JM3D/FX Additive On Top"));
+            AssetDatabase.CreateAsset(material, path);
+        }
+
+        material.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"{TextureFolder}/{textureName}.png"));
         EditorUtility.SetDirty(material);
         return material;
     }
