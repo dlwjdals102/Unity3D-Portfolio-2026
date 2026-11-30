@@ -45,18 +45,18 @@ public class SkillDefinition : ScriptableObject
     [field: Tooltip("효과가 들어가는 순간 범위의 중심에 생성한다. 비워 두면 이펙트 없이 효과만 준다.")]
     [field: SerializeField] public GameObject EffectPrefab { get; private set; }
 
-    // 강화로 쿨다운을 줄일 때의 하한(초)
+    // 강화로 쿨다운을 줄일 때의 하한(초). 강화 표를 읽을 때 검사한다
     public const float MinCooldown = 1f;
 
     // 강화된 값을 담은 실행 중 사본을 만든다 (서바이벌 레벨업). 에셋은 바꾸지 않는다.
-    // 쿨다운은 너무 짧아지지 않게 MinCooldown 아래로 내리지 않는다. 사본은 만든 쪽이 다 쓰면 Destroy한다.
-    public SkillDefinition CreateLeveled(float amountBonus, float radiusBonus, float cooldownReduction)
+    // 사본은 만든 쪽이 다 쓰면 Destroy한다.
+    public SkillDefinition CreateLeveled(float amount, float radius, float cooldown)
     {
         SkillDefinition copy = Instantiate(this);
         copy.name = name;
-        copy.Amount = Amount + amountBonus;
-        copy.Radius = Radius + radiusBonus;
-        copy.Cooldown = Mathf.Max(MinCooldown, Cooldown - cooldownReduction);
+        copy.Amount = amount;
+        copy.Radius = radius;
+        copy.Cooldown = cooldown;
         return copy;
     }
 }

@@ -560,14 +560,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SurvivalSpawner
   player: {fileID: 1070828108}
-  enemyTypes:
-  - {fileID: 11400000, guid: 7d4ab2d3fecc4be4b962c9eb61e17d47, type: 2}
-  - {fileID: 11400000, guid: 17996e0550d5a334097f234432a6c2e6, type: 2}
-  - {fileID: 11400000, guid: de4b5f196f0184243accb8261ac0b0aa, type: 2}
   maxAlive: 500
-  startRate: 2
-  endRate: 30
-  rampSeconds: 450
   spawnRadius: 30
 --- !u!4 &86867952
 Transform:
@@ -4997,24 +4990,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerUpgrades
   player: {fileID: 1070828108}
   skills: {fileID: 1070828109}
-  maxLevel: 5
-  attackDamagePerLevel: 3
-  attackIntervalScalePerLevel: 0.9
-  skillTracks:
-  - displayName: "\uC11C\uB9AC \uD3ED\uBC1C"
-    amountPerLevel: 8
-    radiusPerLevel: 0.3
-    cooldownPerLevel: 0.4
-  - displayName: "\uB099\uB8B0"
-    amountPerLevel: 8
-    radiusPerLevel: 0.3
-    cooldownPerLevel: 0.5
-  - displayName: "\uBA54\uD14C\uC624"
-    amountPerLevel: 25
-    radiusPerLevel: 0.5
-    cooldownPerLevel: 1.5
-  maxHpPerLevel: 10
-  regenPerLevel: 0.5
+  table: {fileID: 11400000, guid: 4373e7c715a09914b9f3bbc3f02a0fbe, type: 2}
+  skillNames:
+  - "\uC11C\uB9AC \uD3ED\uBC1C"
+  - "\uB099\uB8B0"
+  - "\uBA54\uD14C\uC624"
 --- !u!1 &1074529933
 GameObject:
   m_ObjectHideFlags: 0
@@ -5537,12 +5517,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SurvivalGame
   player: {fileID: 1070828108}
   spawner: {fileID: 86867951}
-  stageSeconds:
-  - 60
-  - 75
-  - 90
-  - 105
-  - 120
+  stages: {fileID: 11400000, guid: 6190ff40267ba264b9a0b58c2dd540da, type: 2}
 --- !u!4 &1284535547
 Transform:
   m_ObjectHideFlags: 0

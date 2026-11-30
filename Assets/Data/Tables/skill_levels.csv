@@ -1,0 +1,16 @@
+skill,level,damage,radius,cooldown
+Skill_FrostNova,1,25,2.5,6
+Skill_FrostNova,2,33,2.8,5.6
+Skill_FrostNova,3,41,3.1,5.2
+Skill_FrostNova,4,49,3.4,4.8
+Skill_FrostNova,5,57,3.7,4.4
+Skill_Lightning,1,30,2.5,7
+Skill_Lightning,2,38,2.8,6.5
+Skill_Lightning,3,46,3.1,6
+Skill_Lightning,4,54,3.4,5.5
+Skill_Lightning,5,62,3.7,5
+Skill_Meteor,1,80,5,20
+Skill_Meteor,2,105,5.5,18.5
+Skill_Meteor,3,130,6,17
+Skill_Meteor,4,155,6.5,15.5
+Skill_Meteor,5,180,7,14

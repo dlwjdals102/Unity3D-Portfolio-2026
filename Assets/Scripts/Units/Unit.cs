@@ -55,12 +55,12 @@ public class Unit : MonoBehaviour
     // 서바이벌의 플레이어는 같은 오브젝트에 레벨, 스킬 같은 컴포넌트가 붙어 있고 결과 화면이 그 값을 읽으므로 남긴다.
     public bool DestroyOnDeath { get; set; } = true;
 
-    // 플레이어 강화(서바이벌 레벨업)로 바뀌는 기본 공격 값. 데이터(UnitDefinition)는 그대로 두고 여기에 더하거나 곱한다.
-    // 적과 Battle 씬 유닛은 기본값(0, 1)이라 데이터 값 그대로 공격한다.
+    // 플레이어 강화(서바이벌 레벨업)와 스테이지 배율(서바이벌의 적)로 바뀌는 기본 공격 값.
+    // 데이터(UnitDefinition)는 그대로 두고 여기에 더하거나 곱한다. Battle 씬 유닛은 기본값(0, 1)이라 데이터 값 그대로 공격한다.
     public float AttackDamageBonus { get; set; }
     public float AttackIntervalScale { get; set; } = 1f;
 
-    // 플레이어 강화(생명력 패시브)로 바뀌는 체력 값. 적과 Battle 씬 유닛은 0이라 데이터 값 그대로다.
+    // 플레이어 강화(생명력 패시브)와 스테이지 배율(서바이벌의 적)로 바뀌는 체력 값. Battle 씬 유닛은 0이라 데이터 값 그대로다.
     // 초당 회복은 플레이어 분기(UpdatePlayer)에서만 적용한다.
     public float MaxHpBonus { get; set; }
     public float HpRegenPerSecond { get; set; }

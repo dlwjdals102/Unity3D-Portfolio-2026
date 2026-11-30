@@ -1,0 +1,88 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 297347e6e216cc14cad50baf42358ef0, type: 3}
+  m_Name: UpgradeTable
+  m_EditorClassIdentifier: Assembly-CSharp::UpgradeTable
+  attack:
+  - damage: 10
+    interval: 0.8
+  - damage: 13
+    interval: 0.72
+  - damage: 16
+    interval: 0.648
+  - damage: 19
+    interval: 0.5832
+  - damage: 22
+    interval: 0.52488
+  skills:
+  - skill: {fileID: 11400000, guid: 43d338254fdf88447ad65bfeb2a1511f, type: 2}
+    levels:
+    - damage: 25
+      radius: 2.5
+      cooldown: 6
+    - damage: 33
+      radius: 2.8
+      cooldown: 5.6
+    - damage: 41
+      radius: 3.1
+      cooldown: 5.2
+    - damage: 49
+      radius: 3.4
+      cooldown: 4.8
+    - damage: 57
+      radius: 3.7
+      cooldown: 4.4
+  - skill: {fileID: 11400000, guid: 147eff548e809c14386db18856bdb566, type: 2}
+    levels:
+    - damage: 30
+      radius: 2.5
+      cooldown: 7
+    - damage: 38
+      radius: 2.8
+      cooldown: 6.5
+    - damage: 46
+      radius: 3.1
+      cooldown: 6
+    - damage: 54
+      radius: 3.4
+      cooldown: 5.5
+    - damage: 62
+      radius: 3.7
+      cooldown: 5
+  - skill: {fileID: 11400000, guid: fb750f389230dd84ebccf205773c362d, type: 2}
+    levels:
+    - damage: 80
+      radius: 5
+      cooldown: 20
+    - damage: 105
+      radius: 5.5
+      cooldown: 18.5
+    - damage: 130
+      radius: 6
+      cooldown: 17
+    - damage: 155
+      radius: 6.5
+      cooldown: 15.5
+    - damage: 180
+      radius: 7
+      cooldown: 14
+  vitality:
+  - maxHpBonus: 10
+    regen: 0.5
+  - maxHpBonus: 20
+    regen: 1
+  - maxHpBonus: 30
+    regen: 1.5
+  - maxHpBonus: 40
+    regen: 2
+  - maxHpBonus: 50
+    regen: 2.5

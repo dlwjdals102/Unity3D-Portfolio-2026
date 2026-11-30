@@ -2,25 +2,14 @@ using Unity.Profiling;
 using UnityEngine;
 
 // 서바이벌 씬의 적 생성기. 플레이어 둘레의 화면 바로 밖 원 위에 적을 만들고, 모두 플레이어를 쫓게 한다.
-// 초당 생성 수는 시작 값에서 끝 값까지 시간에 따라 늘리고, 살아 있는 적은 최대치를 넘기지 않는다.
-// 생성 시간은 스테이지가 바뀌어도 이어서 센다. 그래서 뒤 스테이지일수록 많이 나온다.
-// 스테이지별 적 구성은 SCOPE 12번에서 데이터로 옮긴다. 지금은 종류를 돌아가며 만든다.
-// 언제 만들지(스테이지 진행 중인가)는 SurvivalGame이 Spawning으로 정한다.
+// 스테이지마다의 생성 속도, 종류별 비율, 체력과 공격력 배율은 스테이지 표(StageTable)에서 읽는다.
+// 초당 생성 수는 스테이지의 시작 값에서 끝 값까지 시간에 따라 늘리고, 살아 있는 적은 최대치를 넘기지 않는다.
+// 언제 만들지는 SurvivalGame이 정한다 (BeginStage로 시작하고 Spawning으로 멈춘다).
 public class SurvivalSpawner : MonoBehaviour
 {
     [SerializeField] private PlayerController player;
-    [Tooltip("만들 적 종류. 순서대로 돌아가며 만든다.")]
-    [SerializeField] private UnitDefinition[] enemyTypes;
-
     [Tooltip("살아 있는 적의 최대 수. 목표 수치(500마리)와 같다.")]
     [SerializeField] private int maxAlive = 500;
-    [Tooltip("시작할 때의 초당 생성 수")]
-    [SerializeField] private float startRate = 2f;
-    [Tooltip("rampSeconds가 지난 뒤의 초당 생성 수")]
-    [SerializeField] private float endRate = 30f;
-    [Tooltip("시작 값에서 끝 값까지 늘리는 시간. 스테이지 다섯 개를 합친 한 판 길이(450초)와 같게 둔다.")]
-    [SerializeField] private float rampSeconds = 450f;
-
     [Tooltip("플레이어에서 생성 위치까지의 거리. 카메라(위 15m, 뒤 12.5m)에서 화면 가로 반폭이 약 25m라 그 바로 밖이다.")]
     [SerializeField] private float spawnRadius = 30f;
 
@@ -29,13 +18,24 @@ public class SurvivalSpawner : MonoBehaviour
 
     private static readonly ProfilerMarker SpawnMarker = new ProfilerMarker("SurvivalSpawner.Spawn");
 
-    private float elapsed;
-    private float spawnBudget; // 쌓인 생성 몫. 1이 될 때마다 하나 만든다
+    private StageTable table;
+    private StageTable.Stage stage;
+    private float elapsed;       // 이 스테이지에서 흐른 시간
+    private float spawnBudget;   // 쌓인 생성 몫. 1이 될 때마다 하나 만든다
+    private float[] typeCredits; // 적 종류마다 쌓인 몫 (PickType)
     private int alive;
-    private int nextType;
 
     // 스테이지 진행 중에만 켠다. 꺼져 있는 동안은 생성 시간도 흐르지 않는다.
     public bool Spawning { get; set; }
+
+    public void BeginStage(StageTable stageTable, int index)
+    {
+        table = stageTable;
+        stage = stageTable[index];
+        elapsed = 0f;
+        typeCredits = new float[stage.weights.Length];
+        Spawning = true;
+    }
 
     private void OnEnable() => Unit.Died += OnUnitDied;
     private void OnDisable() => Unit.Died -= OnUnitDied;
@@ -50,13 +50,12 @@ public class SurvivalSpawner : MonoBehaviour
         if (!Spawning || player.Unit == null || player.Unit.IsDead) return;
 
         elapsed += Time.deltaTime;
-        float rate = Mathf.Lerp(startRate, endRate, elapsed / rampSeconds);
+        float rate = Mathf.Lerp(stage.startRate, stage.endRate, elapsed / stage.seconds);
         spawnBudget += rate * Time.deltaTime;
 
         while (spawnBudget >= 1f && alive < maxAlive)
         {
-            Spawn(enemyTypes[nextType]);
-            nextType = (nextType + 1) % enemyTypes.Length;
+            Spawn(table.Enemy(PickType()));
             spawnBudget -= 1f;
         }
 
@@ -78,6 +77,22 @@ public class SurvivalSpawner : MonoBehaviour
         spawnBudget = 0f;
     }
 
+    // 비율만큼 차례로 고른다. 종류마다 비율만큼 몫을 쌓고, 가장 많이 쌓인 종류를 고른 뒤 전체 비율만큼 뺀다.
+    // 무작위로 뽑으면 짧은 동안 한 종류가 몰릴 수 있지만, 이렇게 하면 어느 구간에서든 비율이 거의 지켜진다.
+    private int PickType()
+    {
+        float total = 0f;
+        int best = 0;
+        for (int i = 0; i < typeCredits.Length; i++)
+        {
+            typeCredits[i] += stage.weights[i];
+            total += stage.weights[i];
+            if (typeCredits[i] > typeCredits[best]) best = i;
+        }
+        typeCredits[best] -= total;
+        return best;
+    }
+
     private void Spawn(UnitDefinition definition)
     {
         using var marker = SpawnMarker.Auto();
@@ -89,6 +104,11 @@ public class SurvivalSpawner : MonoBehaviour
         var enemy = enemyObject.AddComponent<Unit>();
         enemy.Init(definition, Team.Enemy);
         enemy.FixedTarget = player.Unit;
+
+        // 배율은 플레이어 강화가 쓰는 값(데이터에 더하는 양)으로 준다. 체력은 새 최대치로 맞춘다.
+        enemy.MaxHpBonus = definition.MaxHp * (stage.hpScale - 1f);
+        enemy.Heal(enemy.MaxHp);
+        enemy.AttackDamageBonus = definition.AttackDamage * (stage.damageScale - 1f);
         alive++;
     }
 

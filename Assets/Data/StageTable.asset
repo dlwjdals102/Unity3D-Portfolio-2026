@@ -1,0 +1,64 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d95add50f35e77547a2e7d9242089fc5, type: 3}
+  m_Name: StageTable
+  m_EditorClassIdentifier: Assembly-CSharp::StageTable
+  enemies:
+  - {fileID: 11400000, guid: 7d4ab2d3fecc4be4b962c9eb61e17d47, type: 2}
+  - {fileID: 11400000, guid: 17996e0550d5a334097f234432a6c2e6, type: 2}
+  - {fileID: 11400000, guid: de4b5f196f0184243accb8261ac0b0aa, type: 2}
+  stages:
+  - seconds: 60
+    startRate: 2
+    endRate: 5.7333
+    weights:
+    - 1
+    - 1
+    - 1
+    hpScale: 1
+    damageScale: 1
+  - seconds: 75
+    startRate: 5.7333
+    endRate: 10.4
+    weights:
+    - 1
+    - 1
+    - 1
+    hpScale: 1
+    damageScale: 1
+  - seconds: 90
+    startRate: 10.4
+    endRate: 16
+    weights:
+    - 1
+    - 1
+    - 1
+    hpScale: 1
+    damageScale: 1
+  - seconds: 105
+    startRate: 16
+    endRate: 22.5333
+    weights:
+    - 1
+    - 1
+    - 1
+    hpScale: 1
+    damageScale: 1
+  - seconds: 120
+    startRate: 22.5333
+    endRate: 30
+    weights:
+    - 1
+    - 1
+    - 1
+    hpScale: 1
+    damageScale: 1

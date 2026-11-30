@@ -22,4 +22,5 @@ MonoBehaviour:
   <ProjectilePrefab>k__BackingField: {fileID: 0}
   <ProjectileSpeed>k__BackingField: 12
   <Skill>k__BackingField: {fileID: 0}
+  <Experience>k__BackingField: 1
   <Radius>k__BackingField: 0.5
