@@ -39,12 +39,13 @@ Galaxy S21+ 국내판 (SM-G996N, Exynos 2100, Mali-G78 MP14), Vulkan
 
 ## 빌드할 씬
 
-실험마다 빌드 목록에서 측정할 씬 하나만 켜고, 실험 문서에 어느 씬인지 적는다. 서바이벌 씬(`Assets/Scenes/Survival.unity`)은 '다시 하기'(씬 다시 불러오기)에 필요해 목록에 남아 있으므로, 측정 빌드 전에 끈다 (2026-11-28).
+실험마다 빌드 목록에서 측정할 씬 하나만 켜고, 실험 문서에 어느 씬인지 적는다. 저장소의 기본값은 게임 본편인 서바이벌 씬(`Assets/Scenes/Survival.unity`)만 켜져 있다 (2026-11-30, 전에는 둘 다 켜져 있었다). Battle을 재기 전에는 Survival을 끄고 `Assets/Scenes/Battle.unity`만 켠다. 재고 나면 기본값으로 되돌린다.
 
 | 실험 | 씬 |
 |---|---|
 | 빈 씬 측정 | `Assets/Scenes/SampleScene.unity` |
 | 전투 측정 | `Assets/Scenes/Battle.unity` |
+| 모바일 UI 확인 | `Assets/Scenes/Survival.unity` |
 
 ## 전투 측정 시나리오 (2026-11-16 확정)
 

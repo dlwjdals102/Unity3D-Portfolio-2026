@@ -5,7 +5,7 @@ EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Scenes:
-  - enabled: 1
+  - enabled: 0
     path: Assets/Scenes/Battle.unity
     guid: be0b4e3f50f5ed348817ae0285c3f449
   - enabled: 1
