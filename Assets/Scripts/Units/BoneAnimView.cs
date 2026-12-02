@@ -7,6 +7,7 @@ public class BoneAnimView : UnitView
 {
     // 셰이더 속성 이름을 숫자로 한 번만 바꿔 둔다 (AnimatorView의 StateParameter와 같은 이유).
     private static readonly int BoneAnimTexId = Shader.PropertyToID("_BoneAnimTex");
+    private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
     private static readonly int ClipStartRowId = Shader.PropertyToID("_ClipStartRow");
     private static readonly int ClipFrameCountId = Shader.PropertyToID("_ClipFrameCount");
     private static readonly int ClipLoopId = Shader.PropertyToID("_ClipLoop");
@@ -43,6 +44,9 @@ public class BoneAnimView : UnitView
         material.SetTexture(BoneAnimTexId, animationData.Texture);
         body.sharedMaterial = material;
     }
+
+    // 유닛마다 머티리얼 복사본이 있으므로 그 색만 바꾼다. 배치나 그리기 비용은 늘지 않는다.
+    public override void SetTint(Color tint) => material.SetColor(BaseColorId, material.GetColor(BaseColorId) * tint);
 
     // Unit.Init이 SetTeam 다음에 부른다. 상태 번호가 곧 클립 표의 순서다.
     public override void SetState(UnitState state)

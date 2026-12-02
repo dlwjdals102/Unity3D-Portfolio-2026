@@ -16,49 +16,61 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 7d4ab2d3fecc4be4b962c9eb61e17d47, type: 2}
   - {fileID: 11400000, guid: 17996e0550d5a334097f234432a6c2e6, type: 2}
   - {fileID: 11400000, guid: de4b5f196f0184243accb8261ac0b0aa, type: 2}
+  - {fileID: 11400000, guid: dc42e7f1f27bd58478bc71ce1503ec42, type: 2}
+  - {fileID: 11400000, guid: da2b00033176c8648914eb528466bca3, type: 2}
   stages:
-  - seconds: 60
+  - seconds: 40
     startRate: 2
-    endRate: 5.7333
+    endRate: 4
     weights:
     - 1
-    - 1
-    - 1
+    - 0
+    - 0.15
+    - 0
+    - 0
     hpScale: 1
     damageScale: 1
-  - seconds: 75
-    startRate: 5.7333
-    endRate: 10.4
+  - seconds: 45
+    startRate: 2.5
+    endRate: 4
     weights:
     - 1
-    - 1
-    - 1
-    hpScale: 1
-    damageScale: 1
-  - seconds: 90
-    startRate: 10.4
-    endRate: 16
+    - 0.3
+    - 0.15
+    - 0.2
+    - 0
+    hpScale: 1.05
+    damageScale: 1.5
+  - seconds: 50
+    startRate: 3
+    endRate: 4.5
     weights:
     - 1
-    - 1
-    - 1
-    hpScale: 1
-    damageScale: 1
-  - seconds: 105
-    startRate: 16
-    endRate: 22.5333
+    - 0.4
+    - 0.2
+    - 0.3
+    - 0.03
+    hpScale: 1.3
+    damageScale: 2
+  - seconds: 55
+    startRate: 3.5
+    endRate: 5
     weights:
     - 1
-    - 1
-    - 1
-    hpScale: 1
-    damageScale: 1
-  - seconds: 120
-    startRate: 22.5333
-    endRate: 30
+    - 0.5
+    - 0.25
+    - 0.4
+    - 0.04
+    hpScale: 1.55
+    damageScale: 2.5
+  - seconds: 60
+    startRate: 4
+    endRate: 6
     weights:
     - 1
-    - 1
-    - 1
-    hpScale: 1
-    damageScale: 1
+    - 0.5
+    - 0.3
+    - 0.5
+    - 0.05
+    hpScale: 1.8
+    damageScale: 3

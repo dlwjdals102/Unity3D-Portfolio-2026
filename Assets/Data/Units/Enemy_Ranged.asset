@@ -13,13 +13,16 @@ MonoBehaviour:
   m_Name: Enemy_Ranged
   m_EditorClassIdentifier: Assembly-CSharp::UnitDefinition
   <VisualPrefab>k__BackingField: {fileID: 6357560039480084692, guid: aee672f35f63b1e44b6257eee95f46ef, type: 3}
-  <MaxHp>k__BackingField: 20
-  <MoveSpeed>k__BackingField: 2.2
+  <VisualScale>k__BackingField: 1
+  <Tint>k__BackingField: {r: 1, g: 1, b: 1, a: 1}
+  <MaxHp>k__BackingField: 12
+  <MoveSpeed>k__BackingField: 3.3
   <AttackDamage>k__BackingField: 2
-  <AttackRange>k__BackingField: 6
+  <AttackRange>k__BackingField: 8
   <AttackDuration>k__BackingField: 1.33
   <AttackHitTime>k__BackingField: 0.1
-  <ProjectilePrefab>k__BackingField: {fileID: 3219262716266015727, guid: 9e931c54cbeb29f42b55bc712c35e3da, type: 3}
-  <ProjectileSpeed>k__BackingField: 12
+  <ProjectilePrefab>k__BackingField: {fileID: 2361411265622595377, guid: c3e24eaa6dbc7a9489ebbf7f290e9b13, type: 3}
+  <ProjectileSpeed>k__BackingField: 7
   <Skill>k__BackingField: {fileID: 0}
+  <Experience>k__BackingField: 1
   <Radius>k__BackingField: 0.5

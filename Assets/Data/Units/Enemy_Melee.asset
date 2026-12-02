@@ -13,8 +13,10 @@ MonoBehaviour:
   m_Name: Enemy_Melee
   m_EditorClassIdentifier: Assembly-CSharp::UnitDefinition
   <VisualPrefab>k__BackingField: {fileID: 7150682511566958223, guid: d0ad19d3a159791478179f08496c9f5d, type: 3}
-  <MaxHp>k__BackingField: 30
-  <MoveSpeed>k__BackingField: 2.5
+  <VisualScale>k__BackingField: 1
+  <Tint>k__BackingField: {r: 1, g: 1, b: 1, a: 1}
+  <MaxHp>k__BackingField: 12
+  <MoveSpeed>k__BackingField: 3.8
   <AttackDamage>k__BackingField: 3
   <AttackRange>k__BackingField: 0.5
   <AttackDuration>k__BackingField: 1.63

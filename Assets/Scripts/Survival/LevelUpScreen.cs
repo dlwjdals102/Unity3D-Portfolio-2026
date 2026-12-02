@@ -5,7 +5,7 @@ using UnityEngine;
 // 한 번에 여러 레벨이 오르면 하나를 고를 때마다 다음 선택지를 이어서 보여 준다.
 public class LevelUpScreen : MonoBehaviour
 {
-    private const float ChoiceSpacing = 470f; // 카드 사이 간격 (기준 해상도 1920 × 1080)
+    private const float ChoiceSpacing = 440f; // 카드 사이 간격 (기준 해상도 1920 × 1080). 카드 네 장(너비 410)이 화면에 들어간다
 
     // 강화 대상마다의 그림과 색
     [System.Serializable]
@@ -25,6 +25,8 @@ public class LevelUpScreen : MonoBehaviour
     [Header("그림과 색")]
     [SerializeField] private Style attackStyle;
     [SerializeField] private Style vitalityStyle;
+    [SerializeField] private Style speedStyle;
+    [SerializeField] private Style cooldownStyle;
     [Tooltip("PlayerSkills 슬롯과 같은 순서")]
     [SerializeField] private Style[] skillStyles;
 
@@ -87,6 +89,8 @@ public class LevelUpScreen : MonoBehaviour
         {
             case PlayerUpgrades.Kind.Attack: return attackStyle;
             case PlayerUpgrades.Kind.Vitality: return vitalityStyle;
+            case PlayerUpgrades.Kind.Speed: return speedStyle;
+            case PlayerUpgrades.Kind.Cooldown: return cooldownStyle;
             default: return skillStyles[choice.slot];
         }
     }

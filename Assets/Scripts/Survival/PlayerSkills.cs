@@ -23,6 +23,9 @@ public class PlayerSkills : MonoBehaviour
     private float[] cooldowns;         // 남은 쿨다운(초). 0 이하면 쓸 수 있다
     private bool[] waitingRetry;       // 쿨다운이 아니라 조건을 기다리는 중인가 (화면 표시는 '쓸 수 있음'으로 둔다)
 
+    // 쿨다운 감소 강화(PlayerUpgrades)가 정하는 배율. 0.8이면 모든 스킬의 쿨다운이 20% 짧다. 최소 쿨다운 아래로는 내려가지 않는다.
+    public float CooldownScale { get; set; } = 1f;
+
     public int SlotCount => slots.Length;
     public SkillDefinition BaseSkill(int slot) => slots[slot];
     public SkillDefinition CurrentSkill(int slot) => current[slot]; // 강화된 값. 잠겨 있으면 null
@@ -33,8 +36,10 @@ public class PlayerSkills : MonoBehaviour
     {
         if (current[slot] == null) return 1f;
         if (waitingRetry[slot] || cooldowns[slot] <= 0f) return 0f;
-        return Mathf.Min(1f, cooldowns[slot] / current[slot].Cooldown);
+        return Mathf.Min(1f, cooldowns[slot] / CooldownOf(current[slot]));
     }
+
+    private float CooldownOf(SkillDefinition skill) => Mathf.Max(SkillDefinition.MinCooldown, skill.Cooldown * CooldownScale);
 
     // 강화된 사본으로 바꾼다. 잠긴 슬롯이면 이것으로 열린다. 남은 쿨다운은 그대로 둔다.
     public void SetCurrent(int slot, SkillDefinition leveled)
@@ -71,7 +76,7 @@ public class PlayerSkills : MonoBehaviour
 
             bool cast = TryCast(unit, skill);
             waitingRetry[i] = !cast;
-            cooldowns[i] = cast ? skill.Cooldown : RetryInterval;
+            cooldowns[i] = cast ? CooldownOf(skill) : RetryInterval;
         }
     }
 

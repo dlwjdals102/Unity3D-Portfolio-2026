@@ -18,14 +18,14 @@ public static class TableImporter
     private const string PlayerId = "Unit_Player";
 
     // 표로 관리하는 유닛. 여기 없는 유닛(Battle 벤치마크의 Unit_Melee, Unit_Ranged, Unit_Tank)은 표에 적어도 거부한다.
-    private static readonly string[] UnitIds = { PlayerId, "Enemy_Melee", "Enemy_Ranged", "Enemy_Tank" };
+    private static readonly string[] UnitIds = { PlayerId, "Enemy_Melee", "Enemy_Ranged", "Enemy_Tank", "Enemy_Fast", "Enemy_Elite" };
 
     // 플레이어 스킬. 강화 표 에셋(UpgradeTable)의 스킬과 같은 순서다. 실험 12의 스킬은 벤치마크라 여기 없다.
     private static readonly string[] SkillIds = { "Skill_FrostNova", "Skill_Lightning", "Skill_Meteor" };
 
     // 스테이지 표의 종류별 비율 열과 그 적. 스테이지 표 에셋(StageTable)의 적과 같은 순서다.
-    private static readonly string[] EnemyColumns = { "melee", "ranged", "tank" };
-    private static readonly string[] EnemyIds = { "Enemy_Melee", "Enemy_Ranged", "Enemy_Tank" };
+    private static readonly string[] EnemyColumns = { "melee", "ranged", "tank", "fast", "elite" };
+    private static readonly string[] EnemyIds = { "Enemy_Melee", "Enemy_Ranged", "Enemy_Tank", "Enemy_Fast", "Enemy_Elite" };
 
     [MenuItem("Tools/Data/Import Tables")]
     public static void ImportAll()
@@ -33,16 +33,18 @@ public static class TableImporter
         var errors = new List<string>();
         Table units = Table.Read($"{TableFolder}/units.csv", errors,
             "id", "max_hp", "move_speed", "attack_damage", "attack_range", "experience");
-        Table attack = Table.Read($"{TableFolder}/attack_levels.csv", errors, "level", "damage", "interval");
-        Table skills = Table.Read($"{TableFolder}/skill_levels.csv", errors, "skill", "level", "damage", "radius", "cooldown");
+        Table attack = Table.Read($"{TableFolder}/attack_levels.csv", errors, "level", "damage", "interval", "orbs", "player_level");
+        Table skills = Table.Read($"{TableFolder}/skill_levels.csv", errors, "skill", "level", "damage", "radius", "cooldown", "player_level");
         Table vitality = Table.Read($"{TableFolder}/vitality_levels.csv", errors, "level", "max_hp_bonus", "regen");
+        Table speed = Table.Read($"{TableFolder}/speed_levels.csv", errors, "level", "move_speed_bonus");
+        Table cooldown = Table.Read($"{TableFolder}/cooldown_levels.csv", errors, "level", "cooldown_reduction");
 
         Table stages = Table.Read($"{TableFolder}/stages.csv", errors,
-            "stage", "seconds", "start_rate", "end_rate", "melee", "ranged", "tank", "hp_scale", "damage_scale");
+            "stage", "seconds", "start_rate", "end_rate", "melee", "ranged", "tank", "fast", "elite", "hp_scale", "damage_scale");
 
         var writes = new List<Write>();
         ReadUnits(units, writes, errors);
-        ReadUpgrades(attack, skills, vitality, writes, errors);
+        ReadUpgrades(attack, skills, vitality, speed, cooldown, writes, errors);
         ReadStages(stages, writes, errors);
 
         if (errors.Count > 0)
@@ -73,7 +75,7 @@ public static class TableImporter
             writes.Add(Write.Property(unit, "MaxHp", row.Positive("max_hp"), $"{id} max_hp"));
             writes.Add(Write.Property(unit, "MoveSpeed", row.Positive("move_speed"), $"{id} move_speed"));
             writes.Add(Write.Property(unit, "AttackRange", row.Positive("attack_range"), $"{id} attack_range"));
-            writes.Add(Write.Property(unit, "Experience", row.ZeroOrMoreInt("experience"), $"{id} experience"));
+            writes.Add(Write.Property(unit, "Experience", row.IntAtLeast("experience", 0f), $"{id} experience"));
 
             // 플레이어의 공격력은 attack_levels.csv의 1레벨이 정한다. 같은 값을 두 표에 적지 않게 여기서는 비워 둔다.
             if (id != PlayerId)
@@ -84,7 +86,7 @@ public static class TableImporter
     }
 
     // 강화 표 세 장을 UpgradeTable 하나에 쓴다. 1레벨 값은 강화하기 전의 값이므로 플레이어와 스킬 에셋에도 쓴다.
-    private static void ReadUpgrades(Table attackTable, Table skillTable, Table vitalityTable, List<Write> writes, List<string> errors)
+    private static void ReadUpgrades(Table attackTable, Table skillTable, Table vitalityTable, Table speedTable, Table cooldownTable, List<Write> writes, List<string> errors)
     {
         var target = AssetDatabase.LoadAssetAtPath<UpgradeTable>(UpgradeTablePath);
         var player = AssetDatabase.LoadAssetAtPath<UnitDefinition>($"{UnitFolder}/{PlayerId}.asset");
@@ -96,12 +98,16 @@ public static class TableImporter
 
         List<Row> attack = attackTable.Levels("level");
         writes.Add(Write.Path(target, "attack.Array.size", attack.Count, "기본 공격 레벨 수"));
+        float orbs = 1f; // 게임은 구슬을 늘리기만 하므로, 앞 레벨보다 적게 적은 값은 거부한다
         for (int i = 0; i < attack.Count; i++)
         {
             float damage = attack[i].ZeroOrMore("damage");
             float interval = attack[i].Positive("interval");
+            orbs = attack[i].IntAtLeast("orbs", orbs);
+            writes.Add(Write.Path(target, $"attack.Array.data[{i}].orbs", orbs, $"기본 공격 {i + 1}레벨 orbs"));
             writes.Add(Write.Path(target, $"attack.Array.data[{i}].damage", damage, $"기본 공격 {i + 1}레벨 damage"));
             writes.Add(Write.Path(target, $"attack.Array.data[{i}].interval", interval, $"기본 공격 {i + 1}레벨 interval"));
+            writes.Add(Write.Path(target, $"attack.Array.data[{i}].playerLevel", attack[i].IntAtLeast("player_level", 1f), $"기본 공격 {i + 1}레벨 player_level"));
             if (i > 0) continue;
             writes.Add(Write.Property(player, "AttackDamage", damage, $"{PlayerId} 공격력"));
             writes.Add(Write.Property(player, "AttackDuration", interval, $"{PlayerId} 공격 간격"));
@@ -131,6 +137,7 @@ public static class TableImporter
                 writes.Add(Write.Path(target, $"{path}.damage", damage, $"{id} {i + 1}레벨 damage"));
                 writes.Add(Write.Path(target, $"{path}.radius", radius, $"{id} {i + 1}레벨 radius"));
                 writes.Add(Write.Path(target, $"{path}.cooldown", cooldown, $"{id} {i + 1}레벨 cooldown"));
+                writes.Add(Write.Path(target, $"{path}.playerLevel", levels[i].IntAtLeast("player_level", 1f), $"{id} {i + 1}레벨 player_level"));
                 if (i > 0) continue;
                 writes.Add(Write.Property(skill, "Amount", damage, $"{id} 기본 피해"));
                 writes.Add(Write.Property(skill, "Radius", radius, $"{id} 기본 반경"));
@@ -144,6 +151,20 @@ public static class TableImporter
         {
             writes.Add(Write.Path(target, $"vitality.Array.data[{i}].maxHpBonus", vitality[i].ZeroOrMore("max_hp_bonus"), $"생명력 {i + 1}레벨 max_hp_bonus"));
             writes.Add(Write.Path(target, $"vitality.Array.data[{i}].regen", vitality[i].ZeroOrMore("regen"), $"생명력 {i + 1}레벨 regen"));
+        }
+
+        List<Row> speed = speedTable.Levels("level");
+        writes.Add(Write.Path(target, "speed.Array.size", speed.Count, "이동 속도 레벨 수"));
+        for (int i = 0; i < speed.Count; i++)
+            writes.Add(Write.Path(target, $"speed.Array.data[{i}].bonus", speed[i].ZeroOrMore("move_speed_bonus"), $"이동 속도 {i + 1}레벨 move_speed_bonus"));
+
+        List<Row> cooldownRows = cooldownTable.Levels("level");
+        writes.Add(Write.Path(target, "cooldown.Array.size", cooldownRows.Count, "쿨다운 감소 레벨 수"));
+        for (int i = 0; i < cooldownRows.Count; i++)
+        {
+            float reduction = cooldownRows[i].ZeroOrMore("cooldown_reduction");
+            if (reduction >= 1f) errors.Add($"{cooldownRows[i].Where}: 'cooldown_reduction' 칸은 1보다 작아야 한다 ({reduction})");
+            writes.Add(Write.Path(target, $"cooldown.Array.data[{i}].reduction", reduction, $"쿨다운 감소 {i + 1}레벨 cooldown_reduction"));
         }
     }
 
@@ -370,10 +391,10 @@ public static class TableImporter
             return value;
         }
 
-        public float ZeroOrMoreInt(string column)
+        public float IntAtLeast(string column, float min)
         {
-            float value = ZeroOrMore(column);
-            if (value >= 0f && value != Mathf.Floor(value)) errors.Add($"{Where}: '{column}' 칸은 정수여야 한다 ({Text(column)})");
+            float value = AtLeast(column, min);
+            if (value >= min && value != Mathf.Floor(value)) errors.Add($"{Where}: '{column}' 칸은 정수여야 한다 ({Text(column)})");
             return value;
         }
 

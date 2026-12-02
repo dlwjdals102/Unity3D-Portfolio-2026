@@ -3,7 +3,7 @@
 | 문서 | 담는 것 | 담지 않는 것 |
 |---|---|---|
 | [SCOPE.md](SCOPE.md) | 목적, 범위, 뺀 것, 판단 기준, 결정 기록 | 측정 수치 |
-| [DESIGN.md](DESIGN.md) | 설계 원칙, 알려진 동작 | 측정 절차 |
+| [DESIGN.md](DESIGN.md) | 설계 원칙, 게임 규칙(조준, 구슬, 적, 스테이지 수치, 데이터 표), 알려진 동작 | 측정 절차 |
 | [MEASUREMENT.md](MEASUREMENT.md) | 측정 원칙, 조건, 절차, 지표 설명, 현재 적용하는 기준값 | 실험별 결과 |
 | [experiments/](experiments/) | 실험 하나당 문서 하나 (가설, 조건, 결과, 해석, 결정) | 측정 조건의 정의 |
 | [WRITING.md](WRITING.md) | 문서 작성 규칙, 문서 틀 | |

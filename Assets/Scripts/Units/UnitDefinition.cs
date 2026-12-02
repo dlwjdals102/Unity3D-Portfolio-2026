@@ -12,6 +12,12 @@ public class UnitDefinition : ScriptableObject
     [field: Tooltip("UnitView 를 가진 프리팹. 캡슐, Animator 모델, VAT 모델 중 무엇이든 된다.")]
     [field: SerializeField] public UnitView VisualPrefab { get; private set; }
 
+    [field: Tooltip("모델 크기 배율. 같은 모델로 다른 적을 만들 때 쓴다. 거리 계산은 Radius가 따로 정한다.")]
+    [field: SerializeField] public float VisualScale { get; private set; } = 1f;
+
+    [field: Tooltip("모델 색에 곱하는 색. 흰색이면 모델 색 그대로다.")]
+    [field: SerializeField] public Color Tint { get; private set; } = Color.white;
+
     [field: Header("능력치")]
     [field: SerializeField] public float MaxHp { get; private set; } = 100f;
     [field: SerializeField] public float MoveSpeed { get; private set; } = 3f;

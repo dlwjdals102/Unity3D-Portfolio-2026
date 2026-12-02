@@ -1,5 +1,7 @@
 id,max_hp,move_speed,attack_damage,attack_range,experience
-Unit_Player,100,4,,8,1
-Enemy_Melee,30,2.5,3,0.5,1
-Enemy_Ranged,20,2.2,2,6,1
-Enemy_Tank,80,1.8,5,0.5,3
+Unit_Player,100,4,,10,1
+Enemy_Melee,12,3.8,3,0.5,1
+Enemy_Ranged,12,3.3,2,8,1
+Enemy_Tank,40,2.8,5,0.5,3
+Enemy_Fast,12,6,2,0.5,1
+Enemy_Elite,280,2.5,8,0.5,10

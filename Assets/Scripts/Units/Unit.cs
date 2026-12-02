@@ -44,7 +44,7 @@ public class Unit : MonoBehaviour
     public float Hp => hp;
 
     // 플레이어가 조종하는 유닛이면 true. 적을 쫓는 AI를 돌리지 않고 Steer로 받은 방향으로 움직이며,
-    // 기본 공격은 사거리 안의 가장 가까운 적에게 자동으로 한다. 체력, 피해, 밀어내기, 상태 알림은 AI 유닛과 같다.
+    // 기본 공격은 머리 위의 구슬(PlayerOrbs)이 한다. 체력, 피해, 밀어내기, 상태 알림은 AI 유닛과 같다.
     public bool ControlledByPlayer { get; set; }
 
     // 정해 두면 가장 가까운 적을 찾지 않고 이 유닛을 쫓는다. 서바이벌의 적은 모두 플레이어를 쫓는다.
@@ -66,8 +66,12 @@ public class Unit : MonoBehaviour
     public float HpRegenPerSecond { get; set; }
     public float MaxHp => def.MaxHp + MaxHpBonus;
 
-    private float AttackDamage => def.AttackDamage + AttackDamageBonus;
-    private float AttackInterval => def.AttackDuration * AttackIntervalScale;
+    // 플레이어 강화(이동 속도)로 바뀌는 이동 속도 배율. Battle 씬 유닛과 적은 1이라 데이터 값 그대로 움직인다.
+    public float MoveSpeedScale { get; set; } = 1f;
+    public float MoveSpeed => def.MoveSpeed * MoveSpeedScale;
+
+    public float AttackDamage => def.AttackDamage + AttackDamageBonus;
+    public float AttackInterval => def.AttackDuration * AttackIntervalScale;
 
     private UnitDefinition def;
     private UnitView view;
@@ -78,7 +82,7 @@ public class Unit : MonoBehaviour
     private bool hitApplied;
     private float retargetTimer; // 0에서 시작하므로 첫 Update에서 바로 탐색한다
     private bool steering;       // 플레이어 유닛이 이번 프레임에 입력으로 움직였는가
-    private float actionHold;    // 플레이어 유닛이 서 있을 때 지금 동작(공격, 스킬)을 더 유지할 시간
+    private float actionHold;    // 플레이어 유닛이 서 있을 때 스킬 동작을 더 유지할 시간
 
     // 스킬 (experiments/12)
     private float skillCooldown;   // 0 이하가 되면 쓸 수 있다
@@ -98,7 +102,9 @@ public class Unit : MonoBehaviour
         if (def.Skill != null) skillCooldown = Random.Range(0f, def.Skill.Cooldown);
 
         view = Instantiate(def.VisualPrefab, transform);
+        view.transform.localScale *= def.VisualScale;
         view.SetTeam(team);
+        if (def.Tint != Color.white) view.SetTint(def.Tint);
         view.SetState(state);
 
         Alive.Add(this);
@@ -359,12 +365,12 @@ public class Unit : MonoBehaviour
 
         Vector3 direction = toTarget.normalized;
         transform.SetPositionAndRotation(
-            transform.position + direction * (def.MoveSpeed * Time.deltaTime),
+            transform.position + direction * (MoveSpeed * Time.deltaTime),
             Quaternion.LookRotation(direction));
     }
 
     // 플레이어 입력으로 움직인다. direction은 바닥(XZ) 방향이고 길이가 0~1이다 (조이스틱을 민 정도).
-    // 길이만큼 속도를 줄여, 조이스틱을 살짝 밀면 천천히 걷는다. 상태(동작)는 UpdatePlayer가 공격과 함께 보고 정한다.
+    // 길이만큼 속도를 줄여, 조이스틱을 살짝 밀면 천천히 걷는다. 상태(동작)는 UpdatePlayer가 정한다.
     public void Steer(Vector3 direction)
     {
         if (IsDead) return;
@@ -375,46 +381,22 @@ public class Unit : MonoBehaviour
         if (!steering) return;
 
         transform.SetPositionAndRotation(
-            transform.position + direction * (def.MoveSpeed * Time.deltaTime),
+            transform.position + direction * (MoveSpeed * Time.deltaTime),
             Quaternion.LookRotation(direction));
     }
 
-    // 플레이어 유닛의 자동 기본 공격과 동작. 공격 간격(AttackDuration)마다 사거리 안의 가장 가까운 적을 노린다.
-    // 움직이는 동안에도 쏜다. 뼈 애니메이션 텍스처는 동작을 하나만 재생하므로, 움직이면 달리기 동작을 우선하고
-    // 서 있을 때만 쏘는 순간 타깃 쪽으로 몸을 돌려 공격 동작을 처음부터 재생한다.
-    // 메이지의 공격 클립은 반복하지 않아, 상태를 '공격'으로 두기만 하면 첫 발 뒤로는 마지막 자세에 멈춰 있었다.
+    // 플레이어 유닛의 동작. 기본 공격은 구슬(PlayerOrbs)이 하므로 몸의 방향과 동작을 바꾸지 않는다.
+    // 뼈 애니메이션 텍스처는 동작을 하나만 재생하므로, 움직이면 달리기 동작을 우선하고 서 있을 때만 스킬 동작을 보여 준다.
     private void UpdatePlayer()
     {
         UpdatePendingHits();
         if (HpRegenPerSecond > 0f) Heal(HpRegenPerSecond * Time.deltaTime);
 
-        // 쏠 준비가 된 뒤 사거리 안에 적이 없으면 기다렸다가, 들어오는 즉시 쏜다.
-        attackTimer = Mathf.Min(attackTimer + Time.deltaTime, AttackInterval);
-        bool fired = false;
-        if (attackTimer >= AttackInterval)
-        {
-            Unit nearest = FindNearestEnemy();
-            if (nearest != null && IsInAttackRange(nearest))
-            {
-                target = nearest;
-                Hit();
-                attackTimer = 0f;
-                fired = true;
-            }
-        }
-
         actionHold -= Time.deltaTime;
-        bool castingSkill = state == UnitState.Skill && actionHold > 0f;
         if (steering)
         {
             SetState(UnitState.Move);
             actionHold = 0f;
-        }
-        else if (fired && !castingSkill)
-        {
-            // 쏜 동작은 다음 발을 쏠 수 있을 때까지 둔다. 스킬 동작 중에 쏜 발은 동작을 바꾸지 않는다.
-            FaceToward(target.transform.position);
-            PlayAction(UnitState.Attack, AttackInterval);
         }
         else if (actionHold <= 0f)
         {
@@ -489,7 +471,7 @@ public class Unit : MonoBehaviour
         if (offset.sqrMagnitude > 0.0001f) transform.rotation = Quaternion.LookRotation(offset);
     }
 
-    private bool IsInAttackRange(Unit other)
+    public bool IsInAttackRange(Unit other)
     {
         Vector3 offset = other.transform.position - transform.position;
         offset.y = 0f;

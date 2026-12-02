@@ -9,7 +9,9 @@ public class UpgradeTable : ScriptableObject
     public struct AttackLevel
     {
         public float damage;
-        public float interval; // 공격 간격(초)
+        public float interval; // 공격 간격(초). 구슬이 여럿이면 이 간격을 구슬 수로 나눠 번갈아 쏜다
+        public int orbs;       // 마법 구슬 수
+        public int playerLevel; // 이 레벨로 강화할 수 있는 플레이어 레벨. 그 전에는 레벨업 후보에 나오지 않는다
     }
 
     [System.Serializable]
@@ -18,6 +20,7 @@ public class UpgradeTable : ScriptableObject
         public float damage;
         public float radius;   // m
         public float cooldown; // 초
+        public int playerLevel; // 이 레벨을 고를 수 있는 플레이어 레벨. 1레벨이면 스킬을 얻을 수 있는 레벨이다
     }
 
     [System.Serializable]
@@ -25,6 +28,18 @@ public class UpgradeTable : ScriptableObject
     {
         public float maxHpBonus; // 그 레벨까지 모두 더한 양
         public float regen;      // 초당 회복
+    }
+
+    [System.Serializable]
+    public struct SpeedLevel
+    {
+        public float bonus; // 그 레벨까지 모두 더한 이동 속도 증가 비율 (0.1이면 10% 빠름)
+    }
+
+    [System.Serializable]
+    public struct CooldownLevel
+    {
+        public float reduction; // 그 레벨까지 모두 더한 스킬 쿨다운 감소 비율 (0.1이면 10% 짧음)
     }
 
     [System.Serializable]
@@ -37,6 +52,8 @@ public class UpgradeTable : ScriptableObject
     [SerializeField] private AttackLevel[] attack;
     [SerializeField] private SkillTrack[] skills;
     [SerializeField] private VitalityLevel[] vitality;
+    [SerializeField] private SpeedLevel[] speed;
+    [SerializeField] private CooldownLevel[] cooldown;
 
     // 레벨은 1부터 센다. 최대 레벨은 표의 줄 수다.
     public int AttackMaxLevel => attack.Length;
@@ -48,6 +65,14 @@ public class UpgradeTable : ScriptableObject
     // 생명력은 0레벨(아직 고르지 않음)에서 시작한다.
     public int VitalityMaxLevel => vitality.Length;
     public VitalityLevel Vitality(int level) => level == 0 ? default : vitality[level - 1];
+
+    // 이동 속도도 0레벨(아직 고르지 않음)에서 시작한다.
+    public int SpeedMaxLevel => speed.Length;
+    public SpeedLevel Speed(int level) => level == 0 ? default : speed[level - 1];
+
+    // 쿨다운 감소도 0레벨(아직 고르지 않음)에서 시작한다.
+    public int CooldownMaxLevel => cooldown.Length;
+    public CooldownLevel Cooldown(int level) => level == 0 ? default : cooldown[level - 1];
 
     private SkillLevel[] LevelsOf(SkillDefinition skill)
     {

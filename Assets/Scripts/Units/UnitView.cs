@@ -11,4 +11,7 @@ public abstract class UnitView : MonoBehaviour
     // 같은 상태의 동작을 처음부터 다시 재생한다. 반복하지 않는 공격 클립을 쏠 때마다 다시 보여 줄 때 쓴다.
     // 기본은 SetState를 다시 부른다. BoneAnimView는 SetState가 늘 클립을 처음부터 시작하므로 이것으로 충분하다.
     public virtual void Replay(UnitState state) => SetState(state);
+
+    // 모델 색에 곱할 색. 같은 모델로 다른 적을 구분할 때 쓴다 (UnitDefinition.Tint). 기본은 아무것도 하지 않는다.
+    public virtual void SetTint(Color tint) { }
 }

@@ -13,8 +13,10 @@ MonoBehaviour:
   m_Name: Enemy_Tank
   m_EditorClassIdentifier: Assembly-CSharp::UnitDefinition
   <VisualPrefab>k__BackingField: {fileID: 5084015193860252090, guid: 8703593e594ef2d4398cbd2325baa25e, type: 3}
-  <MaxHp>k__BackingField: 80
-  <MoveSpeed>k__BackingField: 1.8
+  <VisualScale>k__BackingField: 1
+  <Tint>k__BackingField: {r: 1, g: 1, b: 1, a: 1}
+  <MaxHp>k__BackingField: 40
+  <MoveSpeed>k__BackingField: 2.8
   <AttackDamage>k__BackingField: 5
   <AttackRange>k__BackingField: 0.5
   <AttackDuration>k__BackingField: 1.07

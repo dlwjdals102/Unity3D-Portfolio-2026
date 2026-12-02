@@ -16,7 +16,7 @@ public class StageTable : ScriptableObject
         public float damageScale; // 적 공격력에 곱하는 값
     }
 
-    [Tooltip("표의 열(melee, ranged, tank)과 같은 순서")]
+    [Tooltip("표의 열(melee, ranged, tank, fast, elite)과 같은 순서")]
     [SerializeField] private UnitDefinition[] enemies;
     [SerializeField] private Stage[] stages;
 
