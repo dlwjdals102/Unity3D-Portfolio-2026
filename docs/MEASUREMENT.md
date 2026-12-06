@@ -46,6 +46,7 @@ Galaxy S21+ 국내판 (SM-G996N, Exynos 2100, Mali-G78 MP14), Vulkan
 | 빈 씬 측정 | `Assets/Scenes/SampleScene.unity` |
 | 전투 측정 | `Assets/Scenes/Battle.unity` |
 | 모바일 UI 확인 | `Assets/Scenes/Survival.unity` |
+| 서바이벌의 가장 바쁜 순간 | `Assets/Scenes/Survival.unity`. 씬의 `PeakBenchmark`를 켜고 빌드하고, 재고 나면 끈다 ([17](experiments/17_survival_peak.md)) |
 
 ## 전투 측정 시나리오 (2026-11-16 확정)
 

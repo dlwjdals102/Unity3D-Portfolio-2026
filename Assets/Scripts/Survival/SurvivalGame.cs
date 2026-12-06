@@ -20,6 +20,8 @@ public class SurvivalGame : MonoBehaviour
 
     public event System.Action<Phase> PhaseChanged;
 
+    private bool endless; // 측정 모드(SurvivalPeakBenchmark)가 켠다. 남은 시간이 줄지 않아 스테이지가 끝나지 않는다
+
     private void OnEnable() => Unit.Died += OnUnitDied;
     private void OnDisable() => Unit.Died -= OnUnitDied;
 
@@ -30,6 +32,13 @@ public class SurvivalGame : MonoBehaviour
     {
         if (CurrentPhase != Phase.StageCleared) return;
         BeginStage(Stage + 1);
+    }
+
+    // 측정용. 이 스테이지를 시간 제한 없이 이어 간다 (experiments/17).
+    public void PlayEndless(int stage)
+    {
+        endless = true;
+        BeginStage(stage);
     }
 
     private void BeginStage(int stage)
@@ -51,6 +60,7 @@ public class SurvivalGame : MonoBehaviour
 
         // 레벨업 화면이 멈춘 동안(Time.timeScale = 0)에는 시간이 줄지 않는다.
         SurvivedSeconds += Time.deltaTime;
+        if (endless) return;
         RemainingSeconds -= Time.deltaTime;
         if (RemainingSeconds > 0f) return;
 

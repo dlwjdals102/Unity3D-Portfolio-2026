@@ -28,6 +28,9 @@ public class SurvivalSpawner : MonoBehaviour
     // 스테이지 진행 중에만 켠다. 꺼져 있는 동안은 생성 시간도 흐르지 않는다.
     public bool Spawning { get; set; }
 
+    // 표의 생성 속도에 곱하는 값. 게임에서는 1이고, 측정 모드(SurvivalPeakBenchmark)만 바꾼다 (experiments/17).
+    public float RateScale { get; set; } = 1f;
+
     public void BeginStage(StageTable stageTable, int index)
     {
         table = stageTable;
@@ -50,7 +53,7 @@ public class SurvivalSpawner : MonoBehaviour
         if (!Spawning || player.Unit == null || player.Unit.IsDead) return;
 
         elapsed += Time.deltaTime;
-        float rate = Mathf.Lerp(stage.startRate, stage.endRate, elapsed / stage.seconds);
+        float rate = Mathf.Lerp(stage.startRate, stage.endRate, elapsed / stage.seconds) * RateScale;
         spawnBudget += rate * Time.deltaTime;
 
         while (spawnBudget >= 1f && alive < maxAlive)
