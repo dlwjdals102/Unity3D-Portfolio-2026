@@ -33,6 +33,7 @@
 | 13 | [이펙트 모습과 오버드로우](experiments/13_effects.md) | 완료 (실기기 측정 생략) |
 | 14 | [모바일 UI](experiments/14_mobile_ui.md) | 완료 |
 | 17 | [서바이벌의 가장 바쁜 순간](experiments/17_survival_peak.md) | 완료 |
+| 18 | [쓰지 않는 AI 패키지 정리](experiments/18_remove_ai_package.md) | 완료 |
 
 번호는 작업 묶음 번호와 같다. 15(데이터 테이블)와 16(스테이지 난이도)은 휴대폰 측정이 없는 게임 작업이라 실험 문서 없이 [DESIGN.md](DESIGN.md)에 기록했다. 그 안의 '16-6' 같은 번호는 16번 묶음의 여섯째 조각이다.
 
