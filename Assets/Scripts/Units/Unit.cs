@@ -9,8 +9,6 @@ public class Unit : MonoBehaviour
     // 살아 있는 모든 유닛. UnitGrid가 프레임마다 이 목록으로 격자를 채운다.
     public static readonly List<Unit> Alive = new List<Unit>();
 
-    private const float CorpseSeconds = 3f;
-
     // 이 간격마다 더 가까운 적이 있는지 다시 찾는다.
     // 모든 유닛이 같은 프레임에 생성되면 타이머도 같이 돌아서, 0.5초마다 한 프레임에 탐색이 몰린다.
     // 이 몰림을 나누는 것이 업데이트 분산(SCOPE 2번)의 대상이다.
@@ -38,6 +36,14 @@ public class Unit : MonoBehaviour
     // static 이벤트라 구독한 쪽은 반드시 해제해야 한다 (BattleSpawner.OnDisable).
     public static event System.Action<Unit> Died;
 
+    // 유닛이 피해를 받은 순간 알린다(쓰러뜨린 한 방 포함). 서바이벌의 타격 연출(HitEffects)이 듣는다.
+    // Battle 씬에는 듣는 곳이 없어 동작이 그대로다. 구독한 쪽은 반드시 해제해야 한다.
+    public static event System.Action<Unit> Damaged;
+
+    // 스킬 효과가 범위에 들어간 순간 알린다(쓴 유닛, 스킬, 범위 중심). 서바이벌의 화면 흔들림(ScreenShake)이 듣는다.
+    // Battle 씬에는 듣는 곳이 없어 동작이 그대로다. 구독한 쪽은 반드시 해제해야 한다.
+    public static event System.Action<Unit, SkillDefinition, Vector3> SkillHit;
+
     public Team Team { get; private set; }
     public UnitDefinition Definition => def;
     public bool IsDead => hp <= 0f;
@@ -54,6 +60,10 @@ public class Unit : MonoBehaviour
     // 쓰러진 뒤 CorpseSeconds가 지나면 오브젝트를 지우는가. 적과 Battle 씬 유닛은 기본값(true)이라 지금처럼 지운다.
     // 서바이벌의 플레이어는 같은 오브젝트에 레벨, 스킬 같은 컴포넌트가 붙어 있고 결과 화면이 그 값을 읽으므로 남긴다.
     public bool DestroyOnDeath { get; set; } = true;
+
+    // 쓰러진 뒤 이만큼 지나면 지운다(쓰러지는 동작은 0.82초). Battle 씬 유닛은 기본값(3초) 그대로다.
+    // 서바이벌의 적은 생성기가 1초로 줄인다. 쓰러진 적이 살아 있는 적과 섞여 화면을 덮지 않게 한다 (19-4, 2026-12-08 사용자 결정).
+    public float CorpseSeconds { get; set; } = 3f;
 
     // 플레이어 강화(서바이벌 레벨업)와 스테이지 배율(서바이벌의 적)로 바뀌는 기본 공격 값.
     // 데이터(UnitDefinition)는 그대로 두고 여기에 더하거나 곱한다. Battle 씬 유닛은 기본값(0, 1)이라 데이터 값 그대로 공격한다.
@@ -207,6 +217,7 @@ public class Unit : MonoBehaviour
         if (IsDead) return;
 
         hp -= amount;
+        Damaged?.Invoke(this);
         if (IsDead) Die();
     }
 
@@ -295,6 +306,7 @@ public class Unit : MonoBehaviour
             else
                 other.Heal(skill.Amount);
         }
+        SkillHit?.Invoke(this, skill, center);
     }
 
     private static GameObject SpawnSkillEffect(SkillDefinition skill, Vector3 center)

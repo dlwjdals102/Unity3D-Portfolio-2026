@@ -44,6 +44,8 @@ public class SkillDefinition : ScriptableObject
     [field: Header("이펙트")]
     [field: Tooltip("효과가 들어가는 순간 범위의 중심에 생성한다. 비워 두면 이펙트 없이 효과만 준다.")]
     [field: SerializeField] public GameObject EffectPrefab { get; private set; }
+    [field: Tooltip("효과가 들어가는 순간 화면을 흔드는 세기. 0이면 흔들지 않는다. 플레이어가 쓴 스킬에만 쓴다 (서바이벌 ScreenShake).")]
+    [field: SerializeField] public float HitShake { get; private set; }
 
     // 강화로 쿨다운을 줄일 때의 하한(초). 강화 표를 읽을 때 검사한다
     public const float MinCooldown = 1f;

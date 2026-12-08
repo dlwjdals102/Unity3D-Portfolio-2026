@@ -16,6 +16,9 @@ public class SurvivalSpawner : MonoBehaviour
     // 원 위의 점이 전장 밖이면 다른 방향을 다시 뽑는 횟수. 플레이어가 모서리에 있어도 원의 1/4은 전장 안에 있다.
     private const int SpawnTries = 8;
 
+    // 쓰러진 적이 남는 시간. 쓰러지는 동작(0.82초)이 끝나면 곧 지운다 (19-4, 가장 바쁜 순간에 화면 안의 쓰러진 적 13 → 7구).
+    private const float EnemyCorpseSeconds = 1f;
+
     private static readonly ProfilerMarker SpawnMarker = new ProfilerMarker("SurvivalSpawner.Spawn");
 
     private StageTable table;
@@ -107,6 +110,7 @@ public class SurvivalSpawner : MonoBehaviour
         var enemy = enemyObject.AddComponent<Unit>();
         enemy.Init(definition, Team.Enemy);
         enemy.FixedTarget = player.Unit;
+        enemy.CorpseSeconds = EnemyCorpseSeconds;
 
         // 배율은 플레이어 강화가 쓰는 값(데이터에 더하는 양)으로 준다. 체력은 새 최대치로 맞춘다.
         enemy.MaxHpBonus = definition.MaxHp * (stage.hpScale - 1f);

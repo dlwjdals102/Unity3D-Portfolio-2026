@@ -20,3 +20,4 @@ MonoBehaviour:
   <Duration>k__BackingField: 1.5
   <HitTime>k__BackingField: 1
   <EffectPrefab>k__BackingField: {fileID: 865714814961066169, guid: fb2ded22228fbb648a23e24a494e38ce, type: 3}
+  <HitShake>k__BackingField: 0.4

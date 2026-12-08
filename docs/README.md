@@ -3,7 +3,7 @@
 | 문서 | 담는 것 | 담지 않는 것 |
 |---|---|---|
 | [SCOPE.md](SCOPE.md) | 목적, 범위, 뺀 것, 판단 기준, 결정 기록 | 측정 수치 |
-| [DESIGN.md](DESIGN.md) | 설계 원칙, 게임 규칙(조준, 구슬, 적, 스테이지 수치, 데이터 표), 알려진 동작 | 측정 절차 |
+| [DESIGN.md](DESIGN.md) | 설계 원칙, 게임 규칙(조준, 구슬, 적, 스테이지 수치, 데이터 표, 타격감 연출), 알려진 동작 | 측정 절차 |
 | [MEASUREMENT.md](MEASUREMENT.md) | 측정 원칙, 조건, 절차, 지표 설명, 현재 적용하는 기준값 | 실험별 결과 |
 | [experiments/](experiments/) | 실험 하나당 문서 하나 (가설, 조건, 결과, 해석, 결정) | 측정 조건의 정의 |
 | [WRITING.md](WRITING.md) | 문서 작성 규칙, 문서 틀 | |
@@ -34,6 +34,7 @@
 | 14 | [모바일 UI](experiments/14_mobile_ui.md) | 완료 |
 | 17 | [서바이벌의 가장 바쁜 순간](experiments/17_survival_peak.md) | 완료 |
 | 18 | [쓰지 않는 AI 패키지 정리](experiments/18_remove_ai_package.md) | 완료 |
+| 19 | [타격감 연출](experiments/19_hit_feel.md) | 완료 |
 
 번호는 작업 묶음 번호와 같다. 15(데이터 테이블)와 16(스테이지 난이도)은 휴대폰 측정이 없는 게임 작업이라 실험 문서 없이 [DESIGN.md](DESIGN.md)에 기록했다. 그 안의 '16-6' 같은 번호는 16번 묶음의 여섯째 조각이다.
 
