@@ -2,7 +2,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
-// 부위로 나뉜 모델 프리팹에서 부위를 하나로 합친 모델 프리팹을 만든다 (experiments/05).
+// 부위로 나뉜 모델 프리팹에서 부위를 하나로 합친 모델 프리팹을 만든다.
 // 원본 프리팹은 그대로 두고 `<원본>_Merged` 프리팹을 새로 만든다. 어느 쪽을 쓸지는 UnitDefinition의 모델 칸이 정한다.
 // 에셋이 바뀌면 메뉴를 다시 누르면 된다. 같은 경로의 메시 에셋은 내용만 바꿔, 프리팹의 참조가 끊기지 않는다.
 public static class MergedVisualBuilder

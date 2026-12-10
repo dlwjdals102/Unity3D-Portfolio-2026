@@ -17,10 +17,10 @@ public static class TableImporter
     private const string StageTablePath = "Assets/Data/StageTable.asset";
     private const string PlayerId = "Unit_Player";
 
-    // 표로 관리하는 유닛. 여기 없는 유닛(Battle 벤치마크의 Unit_Melee, Unit_Ranged, Unit_Tank)은 표에 적어도 거부한다.
+    // 표로 관리하는 유닛. 여기 없는 유닛(Battle 씬의 Unit_Melee, Unit_Ranged, Unit_Tank)은 표에 적어도 거부한다.
     private static readonly string[] UnitIds = { PlayerId, "Enemy_Melee", "Enemy_Ranged", "Enemy_Tank", "Enemy_Fast", "Enemy_Elite" };
 
-    // 플레이어 스킬. 강화 표 에셋(UpgradeTable)의 스킬과 같은 순서다. 실험 12의 스킬은 벤치마크라 여기 없다.
+    // 플레이어 스킬. 강화 표 에셋(UpgradeTable)의 스킬과 같은 순서다. 적 AI의 스킬은 표로 관리하지 않아 여기 없다.
     private static readonly string[] SkillIds = { "Skill_FrostNova", "Skill_Lightning", "Skill_Meteor" };
 
     // 스테이지 표의 종류별 비율 열과 그 적. 스테이지 표 에셋(StageTable)의 적과 같은 순서다.

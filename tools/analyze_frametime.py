@@ -15,7 +15,7 @@ import os
 import statistics
 import sys
 
-# present_wait_ms는 2026-11-17에 추가한 열이라 그 전 CSV에는 없다. 없는 열은 건너뛴다.
+# present_wait_ms는 나중에 더한 열이라 그 전에 기록한 CSV에는 없다. 없는 열은 건너뛴다.
 FRAME_COLUMNS = ("interval_ms", "main_ms", "render_ms", "gpu_ms", "present_wait_ms")
 
 # 그래프 세로축 상한 기본값. 세션마다 축이 바뀌면 전후 그래프를 눈으로 비교할 수 없어서 고정한다.

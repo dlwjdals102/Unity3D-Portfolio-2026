@@ -61,7 +61,7 @@ public class BattleSpawner : MonoBehaviour
     private void Spawn(UnitDefinition definition, Team team, Vector3 position)
     {
         using var marker = SpawnMarker.Auto();
-        // 기준 버전: 유닛 프리팹 없이 빈 오브젝트에 Unit을 붙인다. 모델은 Unit.Init이 데이터에서 만든다.
+        // 유닛 프리팹 없이 빈 오브젝트에 Unit을 붙인다. 모델은 Unit.Init이 데이터에서 만든다.
         var unitObject = new GameObject($"{team}_{spawnedCount++}");
         unitObject.transform.SetPositionAndRotation(position, Quaternion.LookRotation(new Vector3(0f, 0f, -Side(team))));
         unitObject.AddComponent<Unit>().Init(definition, team);

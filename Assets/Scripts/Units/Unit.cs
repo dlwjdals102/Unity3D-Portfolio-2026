@@ -2,16 +2,15 @@ using System.Collections.Generic;
 using Unity.Profiling;
 using UnityEngine;
 
-// 유닛 하나의 로직. 기준 버전이라 유닛마다 자기 Update에서 모든 일을 한다.
-// 모델은 모른다. 보이는 것은 view.SetTeam / SetState 로만 알린다 (DESIGN.md).
+// 유닛 하나의 로직. 유닛마다 자기 Update에서 탐색, 이동, 공격, 밀어내기를 한다.
+// 모델은 모른다. 보이는 것은 view.SetTeam / SetState 로만 알린다.
 public class Unit : MonoBehaviour
 {
     // 살아 있는 모든 유닛. UnitGrid가 프레임마다 이 목록으로 격자를 채운다.
     public static readonly List<Unit> Alive = new List<Unit>();
 
     // 이 간격마다 더 가까운 적이 있는지 다시 찾는다.
-    // 모든 유닛이 같은 프레임에 생성되면 타이머도 같이 돌아서, 0.5초마다 한 프레임에 탐색이 몰린다.
-    // 이 몰림을 나누는 것이 업데이트 분산(SCOPE 2번)의 대상이다.
+    // 모든 유닛이 같은 프레임에 생성되면 타이머도 같이 돌아서, 이 간격마다 한 프레임에 탐색이 몰린다.
     private const float RetargetInterval = 0.5f;
 
     // 타깃 탐색을 시작하는 범위. 맞붙은 뒤에는 가장 가까운 적이 대개 이 안에 있어 한 번에 끝난다.
@@ -19,8 +18,8 @@ public class Unit : MonoBehaviour
     private const float SearchStartRange = 4f;
 
     // 공격 중인 유닛은 사거리보다 이만큼 더 멀어져야 이동으로 돌아간다 (히스테리시스).
-    // 사거리 경계에서 공격하던 유닛이 밀어내기로 몇 cm 밀려나면, 한 프레임 이동했다가 다시 공격하기를 되풀이했다.
-    // 그때마다 공격 타이머가 처음으로 돌아가 데미지가 들어가지 않았다. 밀려난 거리는 99%가 0.47m 안이었다 (experiments/08).
+    // 없으면 사거리 경계에서 밀어내기로 몇 cm 밀려날 때마다 한 프레임 이동했다가 다시 공격하고,
+    // 그때마다 공격 타이머가 처음으로 돌아가 피해가 들어가지 않는다. 밀려나는 거리는 대부분 0.5m 안이다.
     private const float AttackLeaveMargin = 0.5f;
 
     // 스킬을 쓸 수 있는데 조건(범위 안의 적, 다친 아군)이 맞지 않으면 이만큼 뒤에 다시 본다.
@@ -33,15 +32,13 @@ public class Unit : MonoBehaviour
     private static readonly ProfilerMarker SkillMarker = new ProfilerMarker("Unit.Skill");
 
     // 유닛이 죽은 순간 알린다. 생성기가 보충할 때 쓴다.
-    // static 이벤트라 구독한 쪽은 반드시 해제해야 한다 (BattleSpawner.OnDisable).
+    // 아래 이벤트는 모두 static이라 구독한 쪽은 반드시 해제해야 한다.
     public static event System.Action<Unit> Died;
 
-    // 유닛이 피해를 받은 순간 알린다(쓰러뜨린 한 방 포함). 서바이벌의 타격 연출(HitEffects)이 듣는다.
-    // Battle 씬에는 듣는 곳이 없어 동작이 그대로다. 구독한 쪽은 반드시 해제해야 한다.
+    // 유닛이 피해를 받은 순간 알린다(쓰러뜨린 한 방 포함).
     public static event System.Action<Unit> Damaged;
 
-    // 스킬 효과가 범위에 들어간 순간 알린다(쓴 유닛, 스킬, 범위 중심). 서바이벌의 화면 흔들림(ScreenShake)이 듣는다.
-    // Battle 씬에는 듣는 곳이 없어 동작이 그대로다. 구독한 쪽은 반드시 해제해야 한다.
+    // 스킬 효과가 범위에 들어간 순간 알린다(쓴 유닛, 스킬, 범위 중심).
     public static event System.Action<Unit, SkillDefinition, Vector3> SkillHit;
 
     public Team Team { get; private set; }
@@ -53,30 +50,26 @@ public class Unit : MonoBehaviour
     // 기본 공격은 머리 위의 구슬(PlayerOrbs)이 한다. 체력, 피해, 밀어내기, 상태 알림은 AI 유닛과 같다.
     public bool ControlledByPlayer { get; set; }
 
-    // 정해 두면 가장 가까운 적을 찾지 않고 이 유닛을 쫓는다. 서바이벌의 적은 모두 플레이어를 쫓는다.
-    // 비워 두면(Battle 씬) 지금처럼 공간 격자에서 가장 가까운 적을 찾는다.
+    // 정해 두면 가장 가까운 적을 찾지 않고 이 유닛을 쫓는다.
     public Unit FixedTarget { get; set; }
 
-    // 쓰러진 뒤 CorpseSeconds가 지나면 오브젝트를 지우는가. 적과 Battle 씬 유닛은 기본값(true)이라 지금처럼 지운다.
-    // 서바이벌의 플레이어는 같은 오브젝트에 레벨, 스킬 같은 컴포넌트가 붙어 있고 결과 화면이 그 값을 읽으므로 남긴다.
+    // 쓰러진 뒤 CorpseSeconds가 지나면 오브젝트를 지우는가.
+    // 플레이어는 같은 오브젝트의 레벨, 스킬 같은 컴포넌트를 결과 화면이 읽으므로 남긴다.
     public bool DestroyOnDeath { get; set; } = true;
 
-    // 쓰러진 뒤 이만큼 지나면 지운다(쓰러지는 동작은 0.82초). Battle 씬 유닛은 기본값(3초) 그대로다.
-    // 서바이벌의 적은 생성기가 1초로 줄인다. 쓰러진 적이 살아 있는 적과 섞여 화면을 덮지 않게 한다 (19-4, 2026-12-08 사용자 결정).
+    // 쓰러진 뒤 이만큼 지나면 지운다. 쓰러지는 동작(0.82초)보다 길어야 동작이 끝까지 보인다.
     public float CorpseSeconds { get; set; } = 3f;
 
-    // 플레이어 강화(서바이벌 레벨업)와 스테이지 배율(서바이벌의 적)로 바뀌는 기본 공격 값.
-    // 데이터(UnitDefinition)는 그대로 두고 여기에 더하거나 곱한다. Battle 씬 유닛은 기본값(0, 1)이라 데이터 값 그대로 공격한다.
+    // 강화와 스테이지 배율로 바뀌는 값. 데이터(UnitDefinition)는 여러 유닛이 함께 쓰는 에셋이라 그대로 두고
+    // 여기에 더하거나 곱한다. 기본값이면 데이터 값 그대로다.
     public float AttackDamageBonus { get; set; }
     public float AttackIntervalScale { get; set; } = 1f;
 
-    // 플레이어 강화(생명력 패시브)와 스테이지 배율(서바이벌의 적)로 바뀌는 체력 값. Battle 씬 유닛은 0이라 데이터 값 그대로다.
     // 초당 회복은 플레이어 분기(UpdatePlayer)에서만 적용한다.
     public float MaxHpBonus { get; set; }
     public float HpRegenPerSecond { get; set; }
     public float MaxHp => def.MaxHp + MaxHpBonus;
 
-    // 플레이어 강화(이동 속도)로 바뀌는 이동 속도 배율. Battle 씬 유닛과 적은 1이라 데이터 값 그대로 움직인다.
     public float MoveSpeedScale { get; set; } = 1f;
     public float MoveSpeed => def.MoveSpeed * MoveSpeedScale;
 
@@ -94,8 +87,7 @@ public class Unit : MonoBehaviour
     private bool steering;       // 플레이어 유닛이 이번 프레임에 입력으로 움직였는가
     private float actionHold;    // 플레이어 유닛이 서 있을 때 스킬 동작을 더 유지할 시간
 
-    // 스킬 (experiments/12)
-    private float skillCooldown;   // 0 이하가 되면 쓸 수 있다
+    private float skillCooldown;
     private float skillTimer = -1f; // 스킬 시작 후 지난 시간. 쓰는 중이 아니면 음수
     private bool skillApplied;
     private Vector3 skillCenter;   // 시작할 때 정한 범위의 중심. 화살비는 그 순간 타깃이 있던 자리에 떨어진다
@@ -107,7 +99,7 @@ public class Unit : MonoBehaviour
         Team = team;
         hp = def.MaxHp;
 
-        // 첫 쿨다운을 유닛마다 다르게 해서, 같은 프레임에 생성된 500마리가 같은 순간에 스킬을 쓰지 않게 한다.
+        // 첫 쿨다운을 유닛마다 다르게 해서, 같은 프레임에 생성된 유닛들이 같은 순간에 스킬을 쓰지 않게 한다.
         // 생성기의 난수(시드 고정)와 섞이지 않도록 Unity 전역 난수를 쓴다.
         if (def.Skill != null) skillCooldown = Random.Range(0f, def.Skill.Cooldown);
 
@@ -131,7 +123,6 @@ public class Unit : MonoBehaviour
             return;
         }
 
-        // 타깃이 없거나 죽었을 때, 그리고 일정 간격마다 가장 가까운 적을 다시 찾는다.
         retargetTimer -= Time.deltaTime;
         if (target == null || target.IsDead || retargetTimer <= 0f)
         {
@@ -180,8 +171,7 @@ public class Unit : MonoBehaviour
     // 유닛마다 목록을 두면 메모리만 늘고, 매번 새로 만들면 GC가 생긴다.
     private static readonly List<Unit> Nearby = new List<Unit>();
 
-    // 겹친 유닛에게서 밀려난다. 공간 격자에서 겹칠 수 있는 범위의 칸만 보고 거리를 잰다 (experiments/04).
-    // 기준 버전은 살아 있는 모든 유닛과 거리를 재서 프레임마다 n × n 번 비교했다.
+    // 겹친 유닛에게서 밀려난다. 공간 격자에서 겹칠 수 있는 범위의 칸만 보고 거리를 잰다.
     private void SeparateFromOthers()
     {
         using var marker = SeparateMarker.Auto();
@@ -193,7 +183,7 @@ public class Unit : MonoBehaviour
 
         foreach (Unit other in Nearby)
         {
-            // 격자는 프레임 처음에 채워서, 이번 프레임에 먼저 죽은 유닛이 남아 있을 수 있다. 전체 훑기와 같게 뺀다.
+            // 격자는 프레임 처음에 채워서, 이번 프레임에 먼저 죽은 유닛이 남아 있을 수 있다.
             if (other == this || other.IsDead) continue;
 
             Vector3 away = position - other.transform.position;
@@ -221,7 +211,6 @@ public class Unit : MonoBehaviour
         if (IsDead) Die();
     }
 
-    // 최대 체력을 넘지 않게 회복한다. 죽은 유닛은 살리지 않는다.
     public void Heal(float amount)
     {
         if (IsDead) return;
@@ -229,7 +218,6 @@ public class Unit : MonoBehaviour
         hp = Mathf.Min(hp + amount, MaxHp);
     }
 
-    // 스킬을 쓸 조건이 맞으면 시작한다. 범위 판정은 기본 공격처럼 공간 격자로 한다 (experiments/04).
     private bool TryStartSkill()
     {
         using var marker = SkillMarker.Auto();
@@ -292,7 +280,6 @@ public class Unit : MonoBehaviour
         SpawnSkillEffect(skill, skillCenter);
     }
 
-    // 범위 안의 모든 대상에게 피해를 주거나 회복시킨다.
     private void HitArea(SkillDefinition skill, Vector3 center)
     {
         using var marker = SkillMarker.Auto();
@@ -315,7 +302,7 @@ public class Unit : MonoBehaviour
         return Instantiate(skill.EffectPrefab, new Vector3(center.x, 0f, center.z), Quaternion.identity);
     }
 
-    // 살아 있고, 효과를 받을 진영이고, 반경 안에 있는가. 격자는 칸 단위로 넉넉하게 돌려주므로 거리를 다시 잰다.
+    // 격자는 칸 단위로 넉넉하게 돌려주므로 거리를 다시 잰다.
     private bool IsSkillTarget(SkillDefinition skill, Unit other, Vector3 center)
     {
         if (other.IsDead) return false;
@@ -327,16 +314,15 @@ public class Unit : MonoBehaviour
         return offset.sqrMagnitude <= skill.Radius * skill.Radius;
     }
 
-    // 정해진 타깃이 있으면 그 유닛, 없으면 가장 가까운 적.
-    // 정해진 타깃이 죽었으면 null을 돌려 서 있게 한다. 파괴된 오브젝트는 Unity의 == 비교에서 null과 같아 찾기로 넘어간다.
+    // 정해진 타깃이 죽었으면 null을 돌려 서 있게 한다.
+    // 파괴된 오브젝트는 Unity의 == 비교에서 null과 같아 가장 가까운 적 찾기로 넘어간다.
     private Unit ChooseTarget()
     {
         if (FixedTarget != null) return FixedTarget.IsDead ? null : FixedTarget;
         return FindNearestEnemy();
     }
 
-    // 가장 가까운 적을 찾는다. 가까운 범위의 칸부터 보고, 확실한 답이 없으면 범위를 두 배로 넓힌다.
-    // 기준 버전은 살아 있는 모든 유닛을 훑었다. 결과는 같고 보는 유닛 수만 줄인다 (experiments/04).
+    // 가까운 범위의 칸부터 보고, 확실한 답이 없으면 범위를 두 배로 넓힌다.
     public Unit FindNearestEnemy()
     {
         using var marker = FindTargetMarker.Auto();
@@ -418,13 +404,13 @@ public class Unit : MonoBehaviour
     }
 
     // 플레이어 스킬. 이펙트는 쓰는 순간 만들고, 피해나 회복은 효과 시점(HitTime)에 준다.
-    // 효과 시점이 0이면 바로 들어간다. 메테오처럼 떨어지는 모습을 먼저 보여 주는 스킬은 그만큼 기다렸다 들어간다.
+    // 떨어지는 모습을 먼저 보여 주는 스킬은 효과 시점만큼 기다렸다 들어간다.
     // 쿨다운과 범위 중심은 부르는 쪽(PlayerSkills)이 정한다. 서 있으면 스킬 동작을 그 길이만큼 보여 준다.
     public void CastSkill(SkillDefinition skill, Vector3 center)
     {
         if (IsDead) return;
 
-        // 레벨업으로 커진 반경에 고리를 맞춘다. 적 AI의 스킬은 반경이 바뀌지 않아 하지 않는다.
+        // 강화로 커진 반경에 고리를 맞춘다. 적 AI의 스킬은 반경이 바뀌지 않아 하지 않는다.
         GameObject effect = SpawnSkillEffect(skill, center);
         if (effect != null && effect.TryGetComponent(out SkillEffectRange range)) range.Fit(skill.Radius);
 
@@ -491,7 +477,6 @@ public class Unit : MonoBehaviour
         return offset.sqrMagnitude <= reach * reach;
     }
 
-    // 타격 한 번. 원거리는 투사체를 쏘고(닿을 때 피해), 근접은 바로 피해를 준다.
     private void Hit()
     {
         if (def.ProjectilePrefab != null)
@@ -500,7 +485,8 @@ public class Unit : MonoBehaviour
             target.TakeDamage(AttackDamage);
     }
 
-    // 데이터의 타이밍으로 공격한다. 애니메이션 이벤트를 쓰지 않는다 (DESIGN.md 4번).
+    // 타격 시점은 데이터(AttackHitTime)로 정한다. 애니메이션 이벤트를 쓰면 로직이 모델에 묶이고,
+    // Animator가 없는 뼈 애니메이션 텍스처 모델에서는 이벤트가 오지 않는다.
     private void Attack(Vector3 toTarget)
     {
         SetState(UnitState.Attack);
@@ -540,7 +526,7 @@ public class Unit : MonoBehaviour
     {
         Alive.Remove(this);
         SetState(UnitState.Dead);
-        if (DestroyOnDeath) Destroy(gameObject, CorpseSeconds); // 기준 버전이라 풀링하지 않는다
+        if (DestroyOnDeath) Destroy(gameObject, CorpseSeconds);
         Died?.Invoke(this);
     }
 

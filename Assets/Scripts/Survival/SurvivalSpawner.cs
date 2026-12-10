@@ -16,7 +16,7 @@ public class SurvivalSpawner : MonoBehaviour
     // 원 위의 점이 전장 밖이면 다른 방향을 다시 뽑는 횟수. 플레이어가 모서리에 있어도 원의 1/4은 전장 안에 있다.
     private const int SpawnTries = 8;
 
-    // 쓰러진 적이 남는 시간. 쓰러지는 동작(0.82초)이 끝나면 곧 지운다 (19-4, 가장 바쁜 순간에 화면 안의 쓰러진 적 13 → 7구).
+    // 쓰러진 적이 남는 시간. 쓰러지는 동작(0.82초)이 끝나면 곧 지워, 쓰러진 적이 살아 있는 적과 섞여 화면을 덮지 않게 한다.
     private const float EnemyCorpseSeconds = 1f;
 
     private static readonly ProfilerMarker SpawnMarker = new ProfilerMarker("SurvivalSpawner.Spawn");
@@ -31,7 +31,7 @@ public class SurvivalSpawner : MonoBehaviour
     // 스테이지 진행 중에만 켠다. 꺼져 있는 동안은 생성 시간도 흐르지 않는다.
     public bool Spawning { get; set; }
 
-    // 표의 생성 속도에 곱하는 값. 게임에서는 1이고, 측정 모드(SurvivalPeakBenchmark)만 바꾼다 (experiments/17).
+    // 표의 생성 속도에 곱하는 값. 게임에서는 1이고, 측정 모드(SurvivalPeakBenchmark)만 바꾼다.
     public float RateScale { get; set; } = 1f;
 
     public void BeginStage(StageTable stageTable, int index)

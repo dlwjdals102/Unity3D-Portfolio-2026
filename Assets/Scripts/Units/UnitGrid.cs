@@ -7,7 +7,7 @@ using UnityEngine;
 public class UnitGrid : MonoBehaviour
 {
     // 칸 크기는 밀어내기 거리(반지름 합 1m)보다 크게 잡아, 밀어내기 한 번이 칸 2 × 2 안팎만 보게 한다.
-    // 더 작게 나누면 후보는 줄지만 비우고 훑을 칸이 늘어난다. 측정에서 격자 비용이 크게 나오면 다시 본다.
+    // 더 작게 나누면 후보는 줄지만 비우고 훑을 칸이 늘어난다.
     private const float CellSize = 2f;
 
     // 전장 중심에서 가로세로 40m. 시작 대형(가로 약 36m, 세로 약 50m)과 밀려나는 여유를 덮는다.

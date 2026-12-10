@@ -1,7 +1,7 @@
 #ifndef BONE_ANIM_SKINNING_INCLUDED
 #define BONE_ANIM_SKINNING_INCLUDED
 
-// 구운 뼈 애니메이션 텍스처로 정점을 스키닝한다 (experiments/07).
+// 구운 뼈 애니메이션 텍스처로 정점을 스키닝한다.
 // 텍스처 한 줄이 한 프레임이고, 뼈 하나가 픽셀 3개(스키닝 행렬의 위 세 줄)를 쓴다. BoneAnimationBaker가 만든다.
 // SkinnedMeshRenderer의 GPU 스키닝 단계가 하던 계산을 정점 셰이더에서 직접 한다.
 

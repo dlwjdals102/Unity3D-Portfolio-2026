@@ -4,8 +4,8 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.Rendering;
 
-// 스킬 이펙트 프리팹 세 개를 만든다 (experiments/12). Unity 기본 Particle System으로 만든다.
-// 손으로 Inspector에서 만들 수도 있지만, 13에서 오버드로우를 줄이며 입자 수와 크기를 바꿔 볼 것이라
+// 스킬 이펙트 프리팹을 만든다. Unity 기본 Particle System으로 만든다.
+// 손으로 Inspector에서 만들 수도 있지만, 입자 수와 크기를 바꿔 가며 비교하기 쉽도록
 // 값을 이 파일의 상수로 두고 메뉴를 다시 누르면 같은 결과가 나오게 했다.
 // 결과: Assets/Materials/FX/*.mat, Assets/Prefabs/FX/*.prefab, 각 스킬 에셋의 EffectPrefab 칸.
 public static class SkillEffectBuilder
@@ -43,8 +43,8 @@ public static class SkillEffectBuilder
         AssetDatabase.SaveAssets();
     }
 
-    // 서바이벌 플레이어(메이지)의 스킬 이펙트. 실험 12 이펙트는 Battle 벤치마크의 적이 쓰므로 다시 만들지 않도록 메뉴를 나눴다.
-    // 머티리얼도 실험 12와 나눈다. 텍스처만 같고, 깊이 검사를 꺼서 적 위에 그린다 (experiments/13).
+    // 서바이벌 플레이어(메이지)의 스킬 이펙트. 적 AI의 이펙트(BuildAll)는 비교 측정에 쓰는 Battle 씬이 써서
+    // 바뀌면 안 되므로 메뉴를 나눴다. 머티리얼도 나눈다. 텍스처만 같고, 깊이 검사를 꺼서 적 위에 그린다.
     [MenuItem("Tools/FX/Build Mage Skill Effects")]
     public static void BuildMage()
     {
@@ -148,8 +148,8 @@ public static class SkillEffectBuilder
         return root;
     }
 
-    // 파티클의 Shape 모듈은 기본으로 켜져 있고 '반경 1m 원뿔'이다. 그대로 두면 고리가 중심에서 최대 1m 벗어난다 (experiments/13).
-    // 실험 12의 이펙트(BuildAll)는 벤치마크라 그 상태로 두고, 메이지 이펙트에서만 부른다.
+    // 파티클의 Shape 모듈은 기본으로 켜져 있고 '반경 1m 원뿔'이다. 그대로 두면 고리가 중심에서 최대 1m 벗어난다.
+    // 적 AI의 이펙트(BuildAll)는 Battle 씬과 같게 그대로 두고, 메이지 이펙트에서만 부른다.
     private static void EmitFromCenter(ParticleSystem system)
     {
         var shape = system.shape;
@@ -169,7 +169,7 @@ public static class SkillEffectBuilder
     }
 
     // 수명의 30%에 실제 반경까지 커지고, 50%까지 또렷하게 머문 뒤 흐려진다.
-    // 기본(AddGroundRing)은 끝까지 커지며 처음부터 흐려져, 가장 잘 보일 때의 고리가 실제 범위보다 작았다 (experiments/13).
+    // 기본(AddGroundRing)은 끝까지 커지며 처음부터 흐려져, 가장 잘 보일 때의 고리가 실제 범위보다 작다.
     private static void GrowFastAndHold(ParticleSystem ring)
     {
         var grow = ring.sizeOverLifetime;

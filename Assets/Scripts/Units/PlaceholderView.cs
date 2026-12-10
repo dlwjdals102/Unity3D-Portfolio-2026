@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// 에셋이 오기 전까지 쓰는 캡슐 모델용 View.
+// 캡슐 모델용 View.
 // 진영은 머티리얼로, 상태는 자세(높이·크기·기울기)로 구분한다. 매 프레임 하는 일은 없다.
 // 캡슐 크기(높이 2, 반지름 0.5)를 전제로 한 값이 들어 있다. 이 클래스는 캡슐 전용이다.
 public class PlaceholderView : UnitView

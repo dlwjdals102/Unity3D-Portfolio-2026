@@ -1,12 +1,11 @@
 using UnityEngine;
 
-// 스킬 하나의 데이터 (experiments/12). 유닛 종류마다 하나씩 UnitDefinition의 스킬 칸에 넣는다.
+// 스킬 하나의 데이터. 유닛 종류마다 하나씩 UnitDefinition의 스킬 칸에 넣는다.
 // 세 스킬(회전베기, 화살비, 치유)은 모두 '어느 지점을 중심으로, 반경 안의 적 또는 아군에게, 얼마를'로 나타낼 수 있어
 // 스킬마다 클래스를 따로 만들지 않고 이 데이터 하나로 나타낸다.
 [CreateAssetMenu(menuName = "Game/Skill Definition")]
 public class SkillDefinition : ScriptableObject
 {
-    // 범위의 중심
     public enum Center
     {
         Self,    // 자기 위치 (회전베기, 치유)
@@ -14,7 +13,6 @@ public class SkillDefinition : ScriptableObject
         Densest, // 근처에서 적이 가장 많이 모인 곳 (메테오). 서바이벌 플레이어 스킬만 쓴다
     }
 
-    // 범위 안에서 효과를 받는 쪽
     public enum Affects
     {
         Enemies, // 피해를 준다

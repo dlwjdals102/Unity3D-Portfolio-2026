@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// 서바이벌 한 판의 진행. 짧은 스테이지를 차례로 버티게 한다 (SCOPE '게임', 2026-11-28). 스테이지 수와 시간은 스테이지 표에서 읽는다.
+// 서바이벌 한 판의 진행. 짧은 스테이지를 차례로 버티게 한다. 스테이지 수와 시간은 스테이지 표에서 읽는다.
 // 스테이지 시간을 다 버티면 적 생성을 멈추고 남은 적을 지운 뒤, 다음 스테이지 시작(StartNextStage)을 기다린다.
 // 마지막 스테이지를 버티면 승리, 플레이어가 쓰러지면 패배다. 화면(남은 시간, 클리어, 결과)은 이 상태와 이벤트를 읽어 그린다.
 public class SurvivalGame : MonoBehaviour
@@ -34,7 +34,7 @@ public class SurvivalGame : MonoBehaviour
         BeginStage(Stage + 1);
     }
 
-    // 측정용. 이 스테이지를 시간 제한 없이 이어 간다 (experiments/17).
+    // 측정용. 이 스테이지를 시간 제한 없이 이어 간다.
     public void PlayEndless(int stage)
     {
         endless = true;
@@ -46,7 +46,7 @@ public class SurvivalGame : MonoBehaviour
         Stage = stage;
         RemainingSeconds = stages[stage].seconds;
 
-        // 스테이지마다 체력을 다 채우고 시작한다. 스테이지가 짧아 앞 스테이지의 실수가 판 전체를 끝내지 않게 한다 (2026-11-28).
+        // 스테이지마다 체력을 다 채우고 시작한다. 스테이지가 짧아 앞 스테이지의 실수가 판 전체를 끝내지 않게 한다.
         Unit body = player.Unit;
         body.Heal(body.MaxHp);
 

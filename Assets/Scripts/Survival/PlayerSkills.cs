@@ -1,16 +1,16 @@
 using UnityEngine;
 
-// 플레이어의 스킬들. 슬롯마다 스킬 데이터(experiments/12의 SkillDefinition)를 하나씩 둔다.
+// 플레이어의 스킬들. 슬롯마다 스킬 데이터(SkillDefinition)를 하나씩 둔다.
 // 처음에는 모든 슬롯이 잠겨 있고, 레벨업(PlayerUpgrades)이 강화된 사본을 넣어 주면 열린다.
-// 이 장르의 표준대로 스킬은 자동으로 쓴다(2026-11-28). 쿨다운이 끝나고 조건이 맞으면 범위 중심을 정해 Unit.CastSkill을 부른다.
-// 범위 판정, 피해와 회복, 이펙트는 Unit(적 AI가 쓰던 스킬 코드)이 한다.
+// 스킬은 자동으로 쓴다. 쿨다운이 끝나고 조건이 맞으면 범위 중심을 정해 Unit.CastSkill을 부른다.
+// 범위 판정, 피해와 회복, 이펙트는 Unit이 적 AI의 스킬과 같은 코드로 한다.
 public class PlayerSkills : MonoBehaviour
 {
     // 화살비처럼 적을 중심으로 쓰는 스킬이 적을 찾는 최대 거리. 화면 세로 반폭(약 12m)과 비슷하게 두어 화면 밖에는 떨어뜨리지 않는다.
     private const float TargetSearchRange = 12f;
 
     // 메테오처럼 적이 가장 많이 모인 곳에 쓰는 스킬이 찾는 범위(플레이어 둘레 가로세로). 화면은 위로 약 29m, 옆으로 약 24m 보이지만
-    // 아래(카메라 쪽)로는 약 9.6m만 보여, 화면 아래 끝에 떨어지면 폭발 일부가 잘린다. 일부라도 보이면 괜찮다고 보고 그대로 둔다 (DESIGN.md '알려진 동작').
+    // 아래(카메라 쪽)로는 약 9.6m만 보여, 화면 아래 끝에 떨어지면 폭발 일부가 잘릴 수 있다.
     private const float DensestSearchRange = 14f;
 
     // 조건(범위 안의 적, 잃은 체력)이 맞지 않으면 이만큼 뒤에 다시 본다. 매 프레임 격자를 검색하지 않게 한다 (적 AI와 같은 값).
@@ -95,7 +95,7 @@ public class PlayerSkills : MonoBehaviour
         }
         else if (skill.AreaCenter == SkillDefinition.Center.Densest)
         {
-            // 공간 격자에서 둘레 3 × 3칸(6m × 6m)에 적이 가장 많은 곳 (experiments/04의 격자를 범위 판정 밖에서도 쓴다)
+            // 공간 격자에서 둘레 3 × 3칸(6m × 6m)에 적이 가장 많은 곳
             if (!UnitGrid.Grid.TryFindDensestEnemyArea(center, DensestSearchRange, unit.Team, out center)) return false;
         }
         else if (skill.AreaAffects == SkillDefinition.Affects.Allies)

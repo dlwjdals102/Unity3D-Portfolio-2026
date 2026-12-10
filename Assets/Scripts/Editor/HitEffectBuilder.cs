@@ -3,9 +3,9 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// 서바이벌의 맞은 자리 불꽃 프리팹(FX_Hit)을 만든다 (19-2). 값은 비교 그림에서 고른 'D 둥근 섬광 + 조각'과 같다.
+// 서바이벌의 맞은 자리 불꽃 프리팹(FX_Hit)을 만든다. 둥근 섬광 하나와 빛 조각이다.
 // 스킬 이펙트(SkillEffectBuilder)와 달리 한 번 터지고 사라지는 프리팹이 아니라, 씬에 하나 두고 계속 뿌리는 파티클 둘이다.
-// 머티리얼은 메이지 스킬과 같은 '적 위에 그리는' 것(FX_Glow_OnTop)을 그대로 쓴다. 벤치마크 머티리얼은 건드리지 않는다.
+// 머티리얼은 메이지 스킬과 같은 '적 위에 그리는' 것(FX_Glow_OnTop)을 그대로 쓴다.
 public static class HitEffectBuilder
 {
     private const string PrefabPath = "Assets/Prefabs/FX/FX_Hit.prefab";

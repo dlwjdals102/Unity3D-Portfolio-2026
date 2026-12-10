@@ -3,7 +3,7 @@ using UnityEditor.Animations;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
-// 합친 모델 프리팹의 애니메이션을 뼈 행렬 텍스처로 굽는다 (experiments/07).
+// 합친 모델 프리팹의 애니메이션을 뼈 행렬 텍스처로 굽는다.
 // Animator가 실제로 재생하는 클립을 초당 30프레임으로 샘플링하고, 프레임마다 뼈 23개의 스키닝 행렬을 저장한다.
 // 결과는 Assets/Animation/Baked/<이름>_BoneAnim.asset (BoneAnimationData + 텍스처 하위 에셋).
 public static class BoneAnimationBaker
@@ -64,7 +64,7 @@ public static class BoneAnimationBaker
                     else bounds.Encapsulate(posed.bounds);
 
                     // 스키닝 행렬: 정점을 바인드 자세에서 지금 자세로 옮겨, 렌더러 기준 좌표로 돌려준다.
-                    // 07 모델 프리팹의 MeshRenderer는 이 SkinnedMeshRenderer와 같은 자리에 있으므로 그 좌표가 셰이더의 오브젝트 좌표다.
+                    // 뼈 애니메이션 모델 프리팹의 MeshRenderer는 이 SkinnedMeshRenderer와 같은 자리에 있으므로 그 좌표가 셰이더의 오브젝트 좌표다.
                     Matrix4x4 toRenderer = skinned.transform.worldToLocalMatrix;
                     int row = infos[c].startRow + f;
                     for (int b = 0; b < bones.Length; b++)

@@ -4,7 +4,7 @@ using UnityEngine.InputSystem.OnScreen;
 
 // 화면 왼쪽 영역에서 누른 곳에 조이스틱을 옮긴다. 밀어낸 방향과 정도는 공식 OnScreenStick이 계산하므로 눌림을 넘겨 주기만 한다.
 // OnScreenStick에도 누른 곳을 중심으로 쓰는 설정(Exact Position With Dynamic Origin)이 있지만,
-// 손잡이만 옮기고 바탕은 남으며, 누를 수 있는 영역이 손잡이 둘레의 원이라 쓰지 않았다 (experiments/14).
+// 손잡이만 옮기고 바탕은 남으며, 누를 수 있는 영역이 손잡이 둘레의 원이라 쓰지 않는다.
 // 이 오브젝트에는 눌림을 받을 투명한 Image가 있어야 하고, 손잡이의 Raycast Target은 꺼 둔다.
 public class FloatingJoystick : MonoBehaviour,
     IInitializePotentialDragHandler, IPointerDownHandler, IDragHandler, IPointerUpHandler

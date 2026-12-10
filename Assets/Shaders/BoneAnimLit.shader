@@ -1,4 +1,4 @@
-// 뼈 애니메이션 텍스처로 움직이는 캐릭터용 URP 셰이더 (experiments/07).
+// 뼈 애니메이션 텍스처로 움직이는 캐릭터용 URP 셰이더.
 // 정점 셰이더에서 스키닝(BoneAnimSkinning.hlsl)하고, 조명은 URP Lit과 같은 함수(UniversalFragmentPBR)로 계산한다.
 // 지금 캐릭터 머티리얼(URP Lit, 금속성 0, 노멀맵 없음)과 같은 모습이 나오도록 그 설정만 남겼다.
 Shader "JM3D/BoneAnimLit"

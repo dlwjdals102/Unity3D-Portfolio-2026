@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// 뼈 애니메이션 텍스처로 움직이는 캐릭터 모델용 View (experiments/07).
+// 뼈 애니메이션 텍스처로 움직이는 캐릭터 모델용 View.
 // Animator 대신 머티리얼 값으로 '어느 클립을 언제부터 재생하는지'만 셰이더(JM3D/BoneAnimLit)에 알린다.
 // 자세는 셰이더가 매 프레임 시간으로 계산하므로, 이 클래스는 상태가 바뀔 때만 일한다.
 public class BoneAnimView : UnitView

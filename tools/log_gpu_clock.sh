@@ -1,5 +1,5 @@
 #!/bin/bash
-# 측정 중인 기기의 GPU 클럭과 사용률을 0.5초마다 기록한다 (experiments/06).
+# 측정 중인 기기의 GPU 클럭과 사용률을 0.5초마다 기록한다.
 # Exynos 기기는 루팅 없이 /sys/kernel/gpu/ 의 값을 읽을 수 있다. 케이블이 꽂혀 있어야 하므로 진단용 회차에만 쓴다.
 # 사용: bash tools/log_gpu_clock.sh <출력 CSV> [초, 기본 330]
 #   time_s: 기기 시각(유닉스 초). 기록기 CSV와는 파일 이름의 저장 시각으로 맞춘다.

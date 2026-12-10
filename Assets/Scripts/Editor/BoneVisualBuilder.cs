@@ -3,10 +3,10 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// 합친 모델 프리팹에서 뼈 애니메이션 텍스처를 쓰는 모델 프리팹을 만든다 (experiments/07).
+// 합친 모델 프리팹에서 뼈 애니메이션 텍스처를 쓰는 모델 프리팹을 만든다.
 // 원본(`<이름>_Merged`)은 그대로 두고 `Visual_<이름>_Bone` 프리팹과 진영 머티리얼 두 개를 새로 만든다.
-// 발밑에는 원 그림자 쿼드를 붙인다 (experiments/09).
-// 메시는 합친 메시의 복사본(`<이름>_Bone`)에 단계별 간략화(Mesh LOD)를 넣어 쓴다 (experiments/11).
+// 발밑에는 원 그림자 쿼드를 붙인다.
+// 메시는 합친 메시의 복사본(`<이름>_Bone`)에 단계별 간략화(Mesh LOD)를 넣어 쓴다.
 // 메뉴를 다시 누르면 같은 경로의 에셋을 다시 채운다. 머티리얼 GUID가 유지되어 프리팹의 참조가 끊기지 않는다.
 // 굽기(Tools/Units/Bake Bone Animations)를 먼저 해야 한다.
 public static class BoneVisualBuilder
@@ -16,15 +16,15 @@ public static class BoneVisualBuilder
     private const string BakedFolder = "Assets/Animation/Baked";
     private const string MeshFolder = "Assets/Meshes/Units";
 
-    // 만들 LOD의 마지막 단계 (experiments/11). 합친 메시는 부위 11개라 LOD4부터 얇은 부위(투구 테두리 등)가 지워져
-    // 머리에 구멍이 났다. LOD3(삼각형 약 19%)까지만 만들어, 아주 작게 보여도 그보다 거친 단계는 고르지 않게 한다.
+    // 만들 LOD의 마지막 단계. 합친 메시는 부위 11개라 LOD4부터 얇은 부위(투구 테두리 등)가 지워져
+    // 머리에 구멍이 난다. LOD3(삼각형 약 19%)까지만 만들어, 아주 작게 보여도 그보다 거친 단계는 고르지 않게 한다.
     private const int MaxLodLevel = 3;
     private static readonly string[] Characters = { "Knight", "Barbarian", "Ranger", "Mage" };
 
-    // 발밑 원 그림자 (experiments/09). 실시간 그림자 대신 쓴다.
+    // 발밑 원 그림자. 실시간 그림자 대신 쓴다.
     private const string BlobMaterialPath = "Assets/Materials/BlobShadow.mat";
     // 지름(m). 카메라가 위에서 내려다봐 원의 가운데는 몸에 가려지므로, 몸(반지름 0.5m) 밖으로 테두리가 보이게 크게 둔다.
-    // 1.3m는 넓은 화면에서 거의 보이지 않았다 (experiments/09).
+    // 1.3m 정도면 넓은 화면에서 거의 보이지 않는다.
     private const float BlobSize = 1.6f;
     private const float BlobHeight = 0.01f;  // 바닥(y = 0)과 같은 높이면 깊이 값이 겹쳐 깜빡인다
 
@@ -117,7 +117,7 @@ public static class BoneVisualBuilder
 
     // 합친 메시를 복사해 단계별 간략화(Unity 6 Mesh LOD)를 넣는다.
     // 정점과 뼈 가중치는 그대로 두고, '어느 삼각형을 그릴지' 목록만 단계마다 더한다. 그래서 BoneAnimLit 셰이더를 그대로 쓴다.
-    // 렌더러가 화면 크기를 보고 단계를 고른다. 원본(`<이름>_Merged`)은 05의 Animator 버전도 쓰므로 바꾸지 않는다.
+    // 렌더러가 화면 크기를 보고 단계를 고른다. 원본(`<이름>_Merged`)은 Animator 버전 모델도 쓰므로 바꾸지 않는다.
     private static Mesh CreateOrUpdateLodMesh(string path, Mesh source)
     {
         var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);

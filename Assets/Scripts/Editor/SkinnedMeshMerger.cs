@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using Unity.Collections;
 using UnityEngine;
 
-// 같은 뼈대를 쓰는 부위 메시 여러 개를 SkinnedMeshRenderer 하나가 쓸 메시 하나로 합친다 (experiments/05).
+// 같은 뼈대를 쓰는 부위 메시 여러 개를 SkinnedMeshRenderer 하나가 쓸 메시 하나로 합친다.
 // 에디터에서만 쓴다. 합친 결과는 에셋으로 저장해 게임 실행 중에는 비용이 없다.
 // 전제: 모든 부위가 같은 뼈 배열(같은 순서)과 같은 머티리얼 하나를 쓴다. 그래서 합친 메시는 서브메시 하나다.
 public static class SkinnedMeshMerger
@@ -59,7 +59,7 @@ public static class SkinnedMeshMerger
         }
 
         // 기존 에셋을 통째로 복사해 덮지 않고 메시 API로 다시 채운다.
-        // 에디터는 CopySerialized로 바뀐 메시의 GPU 사본을 새로 올리지 않아, 화면에 예전 모습이 남았다 (2026-11-18 활 회전 수정 때 확인).
+        // 에디터는 CopySerialized로 바뀐 메시의 GPU 사본을 새로 올리지 않아, 화면에 예전 모습이 남는다.
         Mesh merged = into;
         merged.Clear();
         merged.name = target.name;
