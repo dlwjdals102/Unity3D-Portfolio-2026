@@ -72,10 +72,12 @@ Galaxy S21+ 국내판 (SM-G996N, Exynos 2100, Mali-G78 MP14), Vulkan
 ```bash
 DEST=measurements/02_baseline
 ADB="/c/Program Files/Unity/Hub/Editor/6000.3.9f1/Editor/Data/PlaybackEngines/AndroidPlayer/SDK/platform-tools/adb.exe"
-DIR=/storage/emulated/0/Android/data/com.UnityTechnologies.com.unity.template.urpblank/files
+DIR=/storage/emulated/0/Android/data/com.jm3d.mobile/files
 mkdir -p "$DEST"
 for f in $(MSYS_NO_PATHCONV=1 "$ADB" shell "ls $DIR/*.csv" | tr -d '\r'); do MSYS_NO_PATHCONV=1 "$ADB" pull "$f" "$DEST/"; done
 ```
+
+패키지 이름은 2026-12-11에 Unity 템플릿 기본값(`com.UnityTechnologies.com.unity.template.urpblank`)에서 `com.jm3d.mobile`로 바꿨다. 그 전 빌드의 기록은 기본값 이름의 폴더에 저장됐다.
 
 7. 가져온 파일을 확인하고 휴대폰의 CSV를 지운다. 다음 실험과 섞이지 않게 하기 위해서다.
 
