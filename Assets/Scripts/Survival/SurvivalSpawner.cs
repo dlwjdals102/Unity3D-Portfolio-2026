@@ -79,6 +79,12 @@ public class SurvivalSpawner : MonoBehaviour
             Unit unit = Unit.Alive[i];
             if (unit.Team == Team.Enemy) Destroy(unit.gameObject);
         }
+
+        // 날던 투사체도 지운다. 투사체는 쏜 적이 아니라 타깃(플레이어)이 살아 있는지만 보므로 쏜 적을 지워도 남는다.
+        // 남기면 클리어 화면이 시간을 멈춘 동안 공중에 서 있다가 다음 스테이지가 시작되면 날아와 맞는다.
+        foreach (Projectile projectile in FindObjectsByType<Projectile>(FindObjectsSortMode.None))
+            Destroy(projectile.gameObject);
+
         alive = 0;
         spawnBudget = 0f;
     }
