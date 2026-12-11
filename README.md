@@ -4,10 +4,9 @@
 
 다수 유닛 최적화를 휴대폰에서 재고, 고치고, 다시 잰 과정을 보여 주려고 1인으로 만들었다.
 
-게임 시스템의 폭은 1편([Unity2D-Portfolio-2026](https://github.com/dlwjdals102/Unity2D-Portfolio-2026))이 보여 주고, 이 프로젝트는 성능의 깊이에 집중했다.
-
 - 포트폴리오 설명(노션): [유니티3D 모바일 포트폴리오 - JM3D](https://cookie-lock-dbc.notion.site/3D-JM3D-43187bfb396080399d96e3306b286e6a)
 - 상세 기록: [docs/](docs/README.md)
+- 다른 프로젝트: [Unity2D-Portfolio-2026](https://github.com/dlwjdals102/Unity2D-Portfolio-2026)
 
 ## 핵심 결과
 
